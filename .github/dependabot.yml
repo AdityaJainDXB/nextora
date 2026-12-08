@@ -23,6 +23,9 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # 0.5.0 removed the `processing` prop AssistantCard.web.tsx uses; move it deliberately.
+      - dependency-name: "voice-glow"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: npm
     directory: /worker
     schedule: { interval: weekly }
