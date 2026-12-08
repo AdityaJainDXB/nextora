@@ -69,3 +69,6 @@ config/vercel-project.json
 
 # Vercel local link
 .vercel/
+
+# The example file is documentation, not secrets
+!.env.example

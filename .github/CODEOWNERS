@@ -1,0 +1,6 @@
+# Every change asks these people for review.
+* @AdityaJainDXB @Saigamer007pro
+
+# Security rules and the AI Worker guard user data and the AI key: review with extra care.
+/firestore.rules @AdityaJainDXB
+/worker/ @AdityaJainDXB
