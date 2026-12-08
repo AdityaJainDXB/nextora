@@ -50,14 +50,14 @@ export const languages: LanguageMeta[] = [
   l('ne', 'नेपाली', 'Nepali', 'devanagari'),
   l('tl', 'Tagalog', 'Tagalog', 'latin'),
   l('ru', 'Русский', 'Russian', 'cyrillic'),
-  // Coming soon: listed, not selectable.
-  l('ps', 'پښتو', 'Pashto', 'arabic', { status: 'comingSoon', rtl: true }),
-  l('fa', 'فارسی', 'Persian', 'arabic', { status: 'comingSoon', rtl: true }),
-  l('zh', '中文', 'Chinese', 'other', { status: 'comingSoon' }),
-  l('fr', 'Français', 'French', 'latin', { status: 'comingSoon' }),
-  l('id', 'Bahasa Indonesia', 'Indonesian', 'latin', { status: 'comingSoon' }),
-  l('sw', 'Kiswahili', 'Swahili', 'latin', { status: 'comingSoon' }),
-  l('am', 'አማርኛ', 'Amharic', 'other', { status: 'comingSoon' }),
+  // Added Dec 2026: AI-drafted, awaiting native-speaker review (released: false).
+  l('ps', 'پښتو', 'Pashto', 'arabic', { rtl: true }),
+  l('fa', 'فارسی', 'Persian', 'arabic', { rtl: true }),
+  l('zh', '中文', 'Chinese', 'other'),
+  l('fr', 'Français', 'French', 'latin'),
+  l('id', 'Bahasa Indonesia', 'Indonesian', 'latin'),
+  l('sw', 'Kiswahili', 'Swahili', 'latin'),
+  l('am', 'አማርኛ', 'Amharic', 'other'),
 ];
 
 /** Active languages. Used for "languages you speak" (matching), even if the UI isn't translated yet. */

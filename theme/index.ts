@@ -34,11 +34,14 @@ export const colors = {
   // Translucent fills (no hex form, so the contrast tool skips them).
   accentOnDarkSoft: 'rgba(240,176,142,0.14)', // accentOnDark at 14%: trust strip on ink
   glassOnDark: 'rgba(20,26,38,0.35)', // night at 35%: dark tab pill on ink
-  scrim: 'rgba(22,35,63,0.45)', // ink at 45%: behind bottom sheets
+  scrim: 'rgba(0,0,0,0.2)', // iOS 27 sheet dimming layer (overlays/default)
+  fillTertiary: 'rgba(118,118,128,0.12)', // iOS 27 "Bordered" button fill
+  grabber: '#CCCCCC', // iOS 27 sheet grabber
 };
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 };
-export const radius = { sm: 6, md: 10, lg: 12, pill: 999 };
+// iOS 27 kit: capsule controls, 22pt grouped cards, 38pt sheet tops, 12pt fields.
+export const radius = { sm: 8, md: 12, lg: 22, sheet: 38, pill: 999 };
 export const touch = 44;
 
 export const type = {

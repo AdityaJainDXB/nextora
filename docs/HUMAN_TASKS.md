@@ -17,6 +17,9 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 | 8 | Set the **moderator role** (steps below) | Moderation powers come only from `roles/{uid}`, set by a human | Firebase console > Firestore | Free | That user sees moderator actions in the app | [ ] |
 | 9 | Supply **real content** (`data/seed/*.json`) and **native-speaker reviews** | The app shows only checked content; production offers only reviewed languages | — | Free | `npm run seed:content -- --env dev` loads your files; in `locales/meta.ts` each reviewed language has `reviewedBy`, `reviewedOn` and `released: true` | [ ] |
 | 10 | Add `nextora-psi.vercel.app` and `adityajaindxb.github.io` to **Authentication > Settings > Authorized domains** | "Email me a sign-in link" returns to the live site; Firebase only allows listed domains (today: localhost and the firebaseapp/web.app domains) | Firebase console > Authentication > Settings | Free | Both domains are listed; a sign-in link sent from each live site opens and signs in | [ ] |
+| 11 | Turn on **Google** in Authentication > Sign-in method (pick a support email) | "Continue with Google" is built; until this is on, it shows "This sign-in option isn't switched on yet" | Firebase console > Authentication > Sign-in method | Free | Google sign-in works on both live sites | [ ] |
+| 12 | Turn on **Apple** in Authentication > Sign-in method (Services ID, key, Key ID, Team ID; add Firebase's `__/auth/handler` URL to the Services ID) | "Continue with Apple" is built and waits on this | Apple Developer + Firebase console | **PAID**: Apple Developer Program $99/yr | Apple sign-in works on both live sites | [ ] |
+| 13 | Native-speaker review of the 13 AI-drafted languages (te, pa, gu, mr, kn, si, ps, fa, zh, fr, id, sw, am) | They are machine drafts; production offers only reviewed ones | — | Free | `reviewedBy`, `reviewedOn`, `released: true` set in `locales/meta.ts` | [ ] |
 
 ## Step 8 in detail: make a user a moderator
 
@@ -31,9 +34,9 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 
 | Item | Reason |
 |---|---|
-| Google sign-in | Needs a native module, so a development build; does not work in Expo Go |
+| Google sign-in on native | Web works now; native needs a development build (Expo Go sends people to the web app) |
 | Email-link sign-in | Needs deep links / a link domain on native |
-| Sign in with Apple | **PAID-LATER**: Apple Developer Program, $99/yr. Behind a feature flag |
+| Sign in with Apple on native | Web is built (needs task 12); native needs a development build |
 | FCM push notifications | Needs a development build and APNs setup |
 | App Check | Needs native attestation providers / dev build |
 | EAS builds | Not needed for an Expo Go demo |

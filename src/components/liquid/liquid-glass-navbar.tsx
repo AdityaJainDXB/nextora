@@ -66,12 +66,15 @@ const PAD = 14 // canvas bleed around the pill, for shadows and ripples
 
 /* ---------- styles ---------- */
 const NIMBUS_CSS = `
-/* NEXTORA calm override: solid paper pill, ink selection, no rainbow water or blue glow. */
+/* NEXTORA x iOS 27 (Apple iOS/iPadOS 27 Figma kit, "Tab Bar - iPhone"): frosted Liquid Glass capsule,
+   0.5pt hairline + soft 8pt shadow, grey selection pill (#EDEDED), tint on the selected tab. No rainbow water. */
 .nimbus-nav .nimbus-water{display:none!important}
-.nimbus-nav .nimbus-glass{background:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px #E2DDD3!important}
-.nimbus-nav .nimbus-drop{display:block!important;background:#EFEBE3!important;box-shadow:none!important}
-.nimbus-nav .nimbus-item:focus-visible{outline-color:#B4532A!important}
-.nimbus-nav .nimbus-item[aria-current="page"]{color:#8A3A18!important;background:#F4E6DD;font-weight:600}
+.nimbus-nav .nimbus-glass{background:rgba(255,255,255,.78)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.8)!important;backdrop-filter:blur(20px) saturate(1.8)!important;
+  box-shadow:1.25px 0 0 -.75px #D0D0D0,-1.25px 0 0 -.75px #D0D0D0,0 0 0 .5px #E8E8E8,0 8px 15px rgba(0,0,0,.02),0 10px 30px -12px rgba(20,26,38,.18)!important}
+.nimbus-nav .nimbus-drop{display:block!important;background:#EDEDED!important;box-shadow:none!important}
+.nimbus-nav .nimbus-item:focus-visible{outline-color:#16233F!important}
+.nimbus-nav .nimbus-item[aria-current="page"]{color:#16233F!important;font-weight:600}
 .nimbus-nav{--n-tint:rgba(255,255,255,.14);--n-fg:#0B132B;--n-fg-soft:rgba(11,19,43,.6);--n-rim:rgba(255,255,255,.7);
   position:relative;display:inline-flex;align-items:center;gap:2px;padding:6px;border-radius:999px;isolation:isolate;
   font-family:ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -120,7 +123,7 @@ const NIMBUS_CSS = `
 .nimbus-nav[data-compact="true"] .nimbus-item{padding:0 13px}
 .nimbus-nav[data-compact="true"] .nimbus-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:520px){.nimbus-nav:not([data-compact]){display:flex;width:100%;box-sizing:border-box;gap:0;padding:4px}
-.nimbus-nav:not([data-compact]) .nimbus-item{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;height:52px;padding:0 1px}
+.nimbus-nav:not([data-compact]) .nimbus-item{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0 1px}
 .nimbus-nav:not([data-compact]) .nimbus-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:14px;letter-spacing:0}}
 @media (prefers-reduced-motion:reduce){.nv-ico svg,.nv-ico img,.nv-ico::before,.nv-ico::after,.nv-door{animation:none!important;transition:none}}
 `

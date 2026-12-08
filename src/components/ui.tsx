@@ -62,7 +62,7 @@ export function Button({
   // Built on gluestack-ui's Button; NEXTORA tokens live in gs/gluestack-ui-provider/config.ts.
   const variant = ({ primary: 'default', secondary: 'outline', ghost: 'ghost', danger: 'destructive', light: 'secondary', outlineLight: 'outline' } as const)[kind];
   const fg = textColor ?? {
-    primary: colors.textOnDark, secondary: colors.text, ghost: colors.primary, danger: colors.textOnDark, light: colors.night, outlineLight: colors.textOnDark,
+    primary: colors.textOnDark, secondary: colors.primary, ghost: colors.primary, danger: colors.textOnDark, light: colors.night, outlineLight: colors.textOnDark,
   }[kind];
   const { isRTL } = useLang();
   const flip = isRTL && !!icon && /arrow-(forward|back)|chevron|send/.test(icon);
@@ -80,8 +80,8 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
       accessibilityState={{ disabled: !!disabled }}
-      className={`${small ? 'px-3 py-1.5' : 'px-4 py-2.5'} ${kind === 'outlineLight' ? 'bg-transparent border-white/70' : ''} ${disabled ? 'opacity-100 bg-secondary border border-border' : ''} ${textColor && kind === 'ghost' ? 'data-[hover=true]:bg-white/10 data-[active=true]:bg-white/10' : ''}`}
-      style={{ minHeight: small ? 36 : touch }}
+      className={`${small ? 'px-4 py-1.5' : 'px-5 py-3.5'} ${kind === 'outlineLight' ? 'bg-transparent border border-white/70' : ''} ${disabled ? 'opacity-100 bg-secondary border-0' : ''} ${textColor && kind === 'ghost' ? 'data-[hover=true]:bg-white/10 data-[active=true]:bg-white/10' : ''}`}
+      style={{ minHeight: small ? 36 : 50 }}
     >
       {art && !disabled ? <NIcon name={art} size={small ? 18 : 20} /> : icon ? <Ionicons name={icon} size={small ? 15 : 17} color={c} style={flip ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
       <T v={small ? 'small' : 'body'} w="semibold" color={c} center style={{ flexShrink: 1 }}>{label}</T>
@@ -255,7 +255,9 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       {/* The scrim fades in place; only the sheet travels up. */}
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('common.close')} accessibilityRole="button" />
-      <Animated.View entering={SHEET_ENTER} style={styles.sheet}>
+      <Animated.View entering={SHEET_ENTER} style={styles.sheetWrap} pointerEvents="box-none">
+        <View style={styles.sheet}>
+        <View style={styles.grabber} accessible={false} />
         <Row style={{ justifyContent: 'space-between', marginBottom: space.md }}>
           <T v="h2" w="bold" style={{ flex: 1 }} accessibilityRole="header">{title}</T>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} style={styles.iconBtn}>
@@ -263,6 +265,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
           </Pressable>
         </Row>
         <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        </View>
       </Animated.View>
     </Modal>
   );
@@ -306,12 +309,12 @@ export const styles = StyleSheet.create({
   },
   btnSmall: { paddingHorizontal: 12, paddingVertical: 6 },
   chip: {
-    minHeight: 40, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+    minHeight: 40, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
     backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 6,
   },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, alignSelf: 'flex-start' },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: space.sm, borderWidth: 1, borderColor: colors.border, ...shadow },
+  tag: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: space.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow },
   cardPressed: { transform: [{ scale: 0.985 }] },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
@@ -323,10 +326,15 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.surface, color: colors.text, fontSize: 16,
   },
   scrim: { flex: 1, backgroundColor: colors.scrim },
+  // iOS 27 sheet: floats 6pt in from the edges, 38pt top corners, soft 48pt shadow, grabber on top.
   sheet: {
-    backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
-    padding: space.lg, maxHeight: '85%', width: '100%', maxWidth: 640, alignSelf: 'center',
+    backgroundColor: colors.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet,
+    borderBottomLeftRadius: 32, borderBottomRightRadius: 32,
+    paddingHorizontal: space.lg, paddingBottom: space.lg, paddingTop: space.md, maxHeight: '100%',
+    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 12,
   },
+  sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '85%', width: '100%', maxWidth: 652, alignSelf: 'center', padding: 6 },
+  grabber: { alignSelf: 'center', width: 60, height: 4, borderRadius: 100, backgroundColor: colors.grabber, marginBottom: space.sm },
   iconBtn: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center', borderRadius: touch / 2 },
   toast: {
     position: 'absolute', bottom: space.lg, left: space.md, right: space.md, backgroundColor: colors.night,
