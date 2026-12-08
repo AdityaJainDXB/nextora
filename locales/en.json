@@ -466,7 +466,9 @@
     "notSetUp": "This app build is not connected to Firebase yet. The AI Worker is set up, but email sign-in and Ask NEXTORA need Firebase Auth.",
     "localBackend": "Local test backend",
     "haveAccount": "I already have an account",
-    "confirmEmail": "Please type the email address you used to request the link."
+    "confirmEmail": "Please type the email address you used to request the link.",
+    "socialWebOnly": "Google and Apple sign-in work in the web app for now. You can sign in there, then use the same account here.",
+    "openWebApp": "Open the web app"
   },
   "authErr": {
     "emailInUse": "An account with this email already exists. Try signing in.",
@@ -484,7 +486,11 @@
     "rateLimited": "You've done that a lot. Please wait a while and try again.",
     "blocked": "You can't contact this person.",
     "exists": "You already have a request or conversation with this person.",
-    "notAllowed": "That isn't allowed. If you just did something similar, wait a moment and try again."
+    "notAllowed": "That isn't allowed. If you just did something similar, wait a moment and try again.",
+    "providerOff": "This sign-in option isn't switched on yet. Please use email for now.",
+    "unauthorizedDomain": "Sign-in isn't allowed from this web address yet. Please use email for now.",
+    "popupClosed": "The sign-in window was closed before finishing. Please try again.",
+    "differentCredential": "You already have an account with this email using a different sign-in method. Sign in that way instead."
   },
   "reason": {
     "work": "Work",

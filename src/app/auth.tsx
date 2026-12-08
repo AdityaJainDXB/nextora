@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,8 @@ import { AgeGate } from '../components/AgeGate';
 import { Button, Empty, Field, IconButton, Row, T, Tag } from '../components/ui';
 import { Screen, Segmented } from '../components/layout';
 import {
-  emailLinkAvailable, errorKey, sendEmailLink, sendReset, signInWithEmail, signUpWithEmail,
+  WEB_AUTH_URL, completeSocialRedirect, emailLinkAvailable, errorKey, sendEmailLink, sendReset, signInWithApple,
+  signInWithEmail, signInWithGoogle, signUpWithEmail, socialSignInAvailable,
 } from '../lib/account';
 import { useAuth } from '../lib/auth';
 import { backendMode } from '../lib/firebase';
@@ -29,6 +30,7 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  const [webOnly, setWebOnly] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/welcome'));
 
   const run = async (fn: () => Promise<unknown>, okText?: string) => {
@@ -50,6 +52,26 @@ export default function AuthScreen() {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Web: finish a Google/Apple sign-in that fell back to a full-page redirect.
+  useEffect(() => {
+    if (backendMode === 'off' || !socialSignInAvailable()) return;
+    completeSocialRedirect()
+      .then(async (u) => { if (u) { await refresh(); router.replace('/'); } })
+      .catch((e) => setMsg({ tone: 'err', text: t(`authErr.${errorKey(e)}`) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const social = (p: 'apple' | 'google') => {
+    if (!socialSignInAvailable()) { setMsg(null); setWebOnly(true); return; }
+    run(async () => {
+      const u = await (p === 'apple' ? signInWithApple : signInWithGoogle)(mode === 'signup' && agePassed, lang);
+      if (!u) return; // redirecting
+      // Same as email: existing users go home; new ones are routed to /age and onboarding.
+      await refresh();
+      router.replace('/');
+    });
   };
 
   const BackBtn = <IconButton icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={t('common.back')} onPress={back} />;
@@ -86,15 +108,18 @@ export default function AuthScreen() {
         <View style={{ gap: space.md }}>
           <T v="h1" w="bold" accessibilityRole="header">{mode === 'signup' ? t('auth.createTitle') : t('auth.welcomeBack')}</T>
 
-          {/* Apple and Google sign-in need native modules that Expo Go doesn't include, so they are
-              shown disabled with "Coming soon". Email and password is the only working sign-in. */}
+          {/* Apple and Google: Firebase popup (redirect fallback) on web. Expo Go has no native
+              modules for them, so on iOS/Android we offer to open the web app instead. */}
           {(['apple', 'google'] as const).map((p) => (
-            <View key={p} style={{ gap: space.xs }}>
-              <Button label={t(`auth.${p}`)} icon={p === 'apple' ? 'logo-apple' : 'logo-google'} kind="secondary" disabled
-                a11y={`${t(`auth.${p}`)}, ${t('lang.comingSoon')}`} onPress={() => {}} />
-              <Tag label={t('lang.comingSoon')} />
-            </View>
+            <Button key={p} label={t(`auth.${p}`)} icon={p === 'apple' ? 'logo-apple' : 'logo-google'} kind="secondary"
+              disabled={busy} onPress={() => social(p)} />
           ))}
+          {webOnly ? (
+            <View style={[styles.msg, { backgroundColor: colors.accentSoft, gap: space.sm }]}>
+              <T v="small" color={colors.accentText}>{t('auth.socialWebOnly')}</T>
+              <Button small kind="secondary" icon="open-outline" label={t('auth.openWebApp')} onPress={() => Linking.openURL(WEB_AUTH_URL)} />
+            </View>
+          ) : null}
 
           <Row gap={space.sm}>
             <View style={styles.rule} />

@@ -466,7 +466,9 @@
     "notSetUp": "Hindi pa nakakonekta sa Firebase ang build ng app na ito. Naka-set up ang AI Worker, pero kailangan ng Firebase Auth para sa email sign-in at Ask NEXTORA.",
     "localBackend": "Lokal na test backend",
     "haveAccount": "May account na ako",
-    "confirmEmail": "I-type ang email na ginamit mo sa paghingi ng link."
+    "confirmEmail": "I-type ang email na ginamit mo sa paghingi ng link.",
+    "socialWebOnly": "Sa ngayon, gumagana ang pag-sign in gamit ang Google at Apple sa web app. Mag-sign in doon, pagkatapos gamitin dito ang parehong account.",
+    "openWebApp": "Buksan ang web app"
   },
   "authErr": {
     "emailInUse": "May account na sa email na ito. Subukang mag-sign in.",
@@ -484,7 +486,11 @@
     "rateLimited": "Marami ka nang nagawa nito. Maghintay sandali at subukang muli.",
     "blocked": "Hindi mo makokontak ang taong ito.",
     "exists": "May request o usapan ka na sa taong ito.",
-    "notAllowed": "Hindi ito pinapayagan. Kung may ginawa kang katulad nito ngayon lang, maghintay sandali at subukang muli."
+    "notAllowed": "Hindi ito pinapayagan. Kung may ginawa kang katulad nito ngayon lang, maghintay sandali at subukang muli.",
+    "providerOff": "Hindi pa naka-on ang opsyong ito sa pag-sign in. Gamitin muna ang email.",
+    "unauthorizedDomain": "Hindi pa pinapayagan ang pag-sign in mula sa web address na ito. Gamitin muna ang email.",
+    "popupClosed": "Naisara ang window ng pag-sign in bago matapos. Pakisubukang muli.",
+    "differentCredential": "May account ka na sa email na ito gamit ang ibang paraan ng pag-sign in. Mag-sign in gamit ang paraang iyon."
   },
   "reason": {
     "work": "Trabaho",

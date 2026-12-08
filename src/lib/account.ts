@@ -4,7 +4,8 @@ import { Platform, Share } from 'react-native';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  EmailAuthProvider, createUserWithEmailAndPassword, deleteUser, isSignInWithEmailLink, reauthenticateWithCredential,
+  EmailAuthProvider, GoogleAuthProvider, OAuthProvider, createUserWithEmailAndPassword, getRedirectResult,
+  signInWithPopup, signInWithRedirect, type AuthProvider, deleteUser, isSignInWithEmailLink, reauthenticateWithCredential,
   reload, sendEmailVerification, sendPasswordResetEmail, sendSignInLinkToEmail, signInWithEmailAndPassword,
   signInWithEmailLink, signOut, type User,
 } from 'firebase/auth';
@@ -47,6 +48,12 @@ export function errorKey(e: unknown): string {
     'nextora/not-verified': 'notVerifiedYet',
     'auth/requires-recent-login': 'wrongCredentials',
     'auth/missing-password': 'wrongCredentials',
+    'auth/operation-not-allowed': 'providerOff',
+    'auth/unauthorized-domain': 'unauthorizedDomain',
+    'auth/popup-closed-by-user': 'popupClosed',
+    'auth/cancelled-popup-request': 'popupClosed',
+    'auth/user-cancelled': 'popupClosed',
+    'auth/account-exists-with-different-credential': 'differentCredential',
   };
   return map[code] ?? 'generic';
 }
@@ -89,6 +96,57 @@ export async function refreshVerification(user: User) {
   await reload(user);
   await user.getIdToken(true);
   return user.emailVerified;
+}
+
+// ---- Google and Apple (web only; Expo Go has no native modules for them) ----
+
+/** Web app address used by native builds to send people to Google/Apple sign-in. */
+export const WEB_AUTH_URL = 'https://nextora-psi.vercel.app/auth';
+
+export const socialSignInAvailable = () => Platform.OS === 'web';
+
+/**
+ * Popup first; if the browser blocks it, fall back to a full-page redirect
+ * (the result is then picked up by completeSocialRedirect on return).
+ * If the person already passed the age gate on this screen, a brand-new account
+ * gets its users/{uid} doc now; otherwise the app routes them to /age.
+ * Returns the user, or null when the page is redirecting.
+ */
+async function socialSignIn(provider: AuthProvider, agePassed: boolean, language: string) {
+  const { auth } = need();
+  if (Platform.OS !== 'web') throw Object.assign(new Error('web only'), { code: 'nextora/web-only' });
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    if (agePassed && !(await hasAccountDoc(cred.user.uid))) await createAccountDoc(cred.user.uid, language);
+    return cred.user;
+  } catch (e) {
+    const code = (e as { code?: string })?.code;
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw e;
+  }
+}
+
+export function signInWithGoogle(agePassed = false, language = 'en') {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  return socialSignIn(p, agePassed, language);
+}
+
+export function signInWithApple(agePassed = false, language = 'en') {
+  const p = new OAuthProvider('apple.com');
+  p.addScope('email');
+  p.addScope('name');
+  return socialSignIn(p, agePassed, language);
+}
+
+/** After a redirect sign-in comes back. New accounts are sent through /age by the app. */
+export async function completeSocialRedirect() {
+  const s = fb();
+  if (!s || Platform.OS !== 'web') return null;
+  return (await getRedirectResult(s.auth))?.user ?? null;
 }
 
 // ---- Email link ----
