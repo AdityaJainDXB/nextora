@@ -54,7 +54,7 @@
   },
   "persona": {
     "title": "Which describes you best?",
-    "subtitle": "This changes your first checklist and who we suggest.",
+    "subtitle": "This sets up your checklist, Home shortcuts, suggested questions and guides.",
     "justArrived": "Just arrived",
     "justArrivedDesc": "Your first days and weeks in the UAE.",
     "family": "Family with children",
@@ -133,7 +133,6 @@
   },
   "home": {
     "greeting": "Hello, {{name}}",
-    "title": "First 48 hours",
     "subtitle": "Ordered for: {{persona}}",
     "progress": "{{done}} of {{total}} done",
     "allDone": "All done. You are well on your way.",
@@ -142,7 +141,19 @@
     "markDone": "Mark as done",
     "markUndone": "Mark as not done",
     "guides": "Guides for living here",
-    "forum": "Community forum"
+    "forum": "Community forum",
+    "title_justArrived": "Your first 48 hours",
+    "title_family": "Settling in as a family",
+    "title_moving": "Your move to a new emirate",
+    "title_belong": "Finding your people",
+    "title_volunteer": "Getting ready to guide",
+    "intro_justArrived": "Phone, UAE PASS and getting around come first.",
+    "intro_family": "Doctors and schools come first, so the children are covered.",
+    "intro_moving": "Address, utilities and transport come first.",
+    "intro_belong": "Community, meetups and a local guide come first.",
+    "intro_volunteer": "Set up your guide profile, then meet your first newcomer.",
+    "forYou": "Shortcuts for you",
+    "askCta": "Ask NEXTORA a question"
   },
   "check": {
     "sim": "Get a UAE SIM card",
@@ -544,7 +555,8 @@
     "card_events": "Events",
     "card_events_hint": "Meet people near you",
     "card_explore": "Emirate explorer",
-    "card_explore_hint": "Sights, markets and events across all seven emirates"
+    "card_explore_hint": "Sights, markets and events across all seven emirates",
+    "forYou": "For you"
   },
   "timeline": {
     "title": "Relocation timeline",
@@ -815,5 +827,24 @@
     "notFound": "This page doesn't exist.",
     "goHome": "Go to Home",
     "crash": "Something broke on this screen."
+  },
+  "ask": {
+    "suggestTitle": "Questions people like you ask",
+    "suggestHint": "Puts this question in the box so you can check it and send.",
+    "q_justArrived_1": "Which documents do I need to get a SIM card?",
+    "q_justArrived_2": "How do I set up UAE PASS?",
+    "q_justArrived_3": "How do I pay for buses and the metro?",
+    "q_family_1": "How do I find a school place for my child?",
+    "q_family_2": "How do I register my family with a doctor?",
+    "q_family_3": "What should I arrange first when arriving with children?",
+    "q_moving_1": "What do I need to update when I move to another emirate?",
+    "q_moving_2": "How do I set up electricity and water in my new home?",
+    "q_moving_3": "How does renting work in a different emirate?",
+    "q_belong_1": "Where can I meet people from my community?",
+    "q_belong_2": "How can I volunteer locally?",
+    "q_belong_3": "What community events are coming up?",
+    "q_volunteer_1": "How can I help a newcomer in their first week?",
+    "q_volunteer_2": "What should I never share with a newcomer?",
+    "q_volunteer_3": "How do I report something that worries me?"
   }
 }

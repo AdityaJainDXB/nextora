@@ -54,7 +54,7 @@
   },
   "persona": {
     "title": "Alin ang pinakanaglalarawan sa iyo?",
-    "subtitle": "Binabago nito ang unang checklist mo at kung sino ang imumungkahi namin.",
+    "subtitle": "Dito nakabatay ang iyong checklist, mga shortcut sa Home, mga mungkahing tanong at mga gabay.",
     "justArrived": "Kararating lang",
     "justArrivedDesc": "Ang mga unang araw at linggo mo sa UAE.",
     "family": "Pamilyang may mga anak",
@@ -133,7 +133,6 @@
   },
   "home": {
     "greeting": "Kumusta, {{name}}",
-    "title": "Unang 48 oras",
     "subtitle": "Inayos para sa: {{persona}}",
     "progress": "{{done}} sa {{total}} tapos na",
     "allDone": "Tapos na lahat. Nasa tamang landas ka.",
@@ -142,7 +141,19 @@
     "markDone": "Markahan bilang tapos",
     "markUndone": "Markahan bilang hindi pa tapos",
     "guides": "Mga gabay sa pamumuhay dito",
-    "forum": "Community forum"
+    "forum": "Community forum",
+    "title_justArrived": "Ang unang 48 oras mo",
+    "title_family": "Pag-aayos bilang pamilya",
+    "title_moving": "Ang paglipat mo sa bagong emirate",
+    "title_belong": "Paghahanap ng iyong mga kasama",
+    "title_volunteer": "Paghahanda para gumabay",
+    "intro_justArrived": "Uunahin ang phone, UAE PASS at pagbiyahe.",
+    "intro_family": "Uunahin ang doktor at paaralan para sa mga bata.",
+    "intro_moving": "Uunahin ang address, kuryente at tubig, at pagbiyahe.",
+    "intro_belong": "Uunahin ang komunidad, mga pagtitipon at isang lokal na gabay.",
+    "intro_volunteer": "Ihanda ang iyong guide profile, saka kilalanin ang una mong bagong dating.",
+    "forYou": "Mga shortcut para sa iyo",
+    "askCta": "Magtanong sa NEXTORA"
   },
   "check": {
     "sim": "Kumuha ng UAE SIM card",
@@ -544,7 +555,8 @@
     "card_events": "Mga kaganapan",
     "card_events_hint": "Makilala ang mga tao malapit sa iyo",
     "card_explore": "Gabay sa mga Emirate",
-    "card_explore_hint": "Mga pasyalan, pamilihan, at kaganapan sa pitong emirate"
+    "card_explore_hint": "Mga pasyalan, pamilihan, at kaganapan sa pitong emirate",
+    "forYou": "Para sa iyo"
   },
   "timeline": {
     "title": "Timeline ng paglipat",
@@ -815,5 +827,24 @@
     "notFound": "Wala ang pahinang ito.",
     "goHome": "Pumunta sa Home",
     "crash": "May nasira sa screen na ito."
+  },
+  "ask": {
+    "suggestTitle": "Mga tanong ng mga taong tulad mo",
+    "suggestHint": "Ilalagay ang tanong sa kahon para masuri mo bago ipadala.",
+    "q_justArrived_1": "Anong mga dokumento ang kailangan para sa SIM card?",
+    "q_justArrived_2": "Paano i-set up ang UAE PASS?",
+    "q_justArrived_3": "Paano magbayad sa bus at metro?",
+    "q_family_1": "Paano makakuha ng puwesto sa paaralan para sa anak ko?",
+    "q_family_2": "Paano iparehistro ang pamilya ko sa isang doktor?",
+    "q_family_3": "Ano ang uunahin kapag dumating kasama ang mga bata?",
+    "q_moving_1": "Ano ang kailangang i-update kapag lumipat sa ibang emirate?",
+    "q_moving_2": "Paano magpakabit ng kuryente at tubig sa bagong bahay?",
+    "q_moving_3": "Paano umupa sa ibang emirate?",
+    "q_belong_1": "Saan ko makikilala ang mga kababayan ko?",
+    "q_belong_2": "Paano mag-volunteer dito?",
+    "q_belong_3": "Anong mga community event ang paparating?",
+    "q_volunteer_1": "Paano ko matutulungan ang bagong dating sa unang linggo?",
+    "q_volunteer_2": "Ano ang hindi ko dapat ibahagi sa bagong dating?",
+    "q_volunteer_3": "Paano mag-ulat ng bagay na nag-aalala sa akin?"
   }
 }

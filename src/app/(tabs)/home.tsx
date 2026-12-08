@@ -14,6 +14,7 @@ import { Button, CHECK_ENTER, Card, Progress, Row, T, Tag, haptic, usePressed } 
 import { motion } from '../../lib/motion';
 import { Screen } from '../../components/layout';
 import { useStore } from '../../store/AppStore';
+import { audienceOf, personaShortcuts, shortcuts } from '../../lib/personas';
 import { VerifyBanner } from '../../components/VerifyBanner';
 import { ChecklistActions } from '../../components/ChecklistActions';
 
@@ -24,7 +25,8 @@ export default function Home() {
   const items = checklistFor(me.role, me.persona);
   const { items: apps } = useApps();
   const done = items.filter((i) => state.checklist[i.id]).length;
-  const personaLabel = me.role === 'volunteer' ? t('persona.volunteer') : t(`persona.${me.persona}`);
+  const audience = audienceOf(me.role, me.persona);
+  const personaLabel = audience === 'volunteer' ? t('persona.volunteer') : t(`persona.${me.persona}`);
 
   const { toggleChecklist } = useProgress();
   // Haptic on the same frame as the tick; a stronger one when the last step lands.
@@ -39,8 +41,9 @@ export default function Home() {
       <VerifyBanner />
       <View style={styles.header}>
         <T v="small" color={colors.textOnDarkMuted}>{t('home.greeting', { name: me.displayName })}</T>
-        <T v="h1" w="bold" color={colors.textOnDark} accessibilityRole="header">{t('home.title')}</T>
-        <T v="small" color={colors.textOnDarkMuted}>{t('home.subtitle', { persona: personaLabel })}</T>
+        <T v="h1" w="bold" color={colors.textOnDark} accessibilityRole="header">{t(`home.title_${audience}`)}</T>
+        <T v="small" color={colors.textOnDarkMuted}>{t(`home.intro_${audience}`)}</T>
+        <T v="tiny" color={colors.textOnDarkMuted}>{t('home.subtitle', { persona: personaLabel })}</T>
         <View style={{ gap: space.xs, marginTop: space.sm }}>
           <Progress value={items.length ? done / items.length : 0} label={t('a11y.progress', { done, total: items.length })} />
           <T v="small" w="semibold" color={colors.textOnDark}>
@@ -91,10 +94,11 @@ export default function Home() {
           );
         })}
       </View>
-      <Button label={t('home.matchesCta')} onPress={() => router.push('/matches')} icon="people-outline" art="users" kind="secondary" />
-      <Button label={t('home.guides')} onPress={() => router.push('/guides')} icon="map-outline" art="book-open" kind="secondary" />
-      <Button label={t('home.forum')} onPress={() => router.push('/forum')} icon="chatbox-ellipses-outline" art="messages-square" kind="secondary" />
-      <Button label={t('events.meetups')} onPress={() => router.push('/events')} icon="calendar-outline" art="calendar" kind="secondary" />
+      <T v="h2" w="bold" accessibilityRole="header">{t('home.forYou')}</T>
+      {personaShortcuts[audience].map((k) => {
+        const sc = shortcuts[k];
+        return <Button key={k} label={t(sc.label)} onPress={() => router.push(sc.href)} icon={sc.icon} art={sc.art} kind="secondary" />;
+      })}
     </Screen>
   );
 }

@@ -18,6 +18,7 @@ import { voiceAvailability } from '../../lib/voice/availability';
 import { vt } from '../../lib/voice/strings';
 import type { VoiceError, VoicePhase } from '../../lib/voice/types';
 import { useStore } from '../../store/AppStore';
+import { askSuggestions, audienceOf } from '../../lib/personas';
 
 type Msg =
   | { id: number; from: 'me'; text: string; spoken: boolean }
@@ -211,6 +212,24 @@ export default function Ask() {
         <T v="tiny" color={colors.textMuted} style={{ flex: 1 }}>{t('assistant.privacyNote')}</T>
       </Row>
 
+      {msgs.length === 0 && state.profile ? (
+        <View style={{ gap: space.sm }}>
+          <T v="small" w="semibold" color={colors.textMuted}>{t('ask.suggestTitle')}</T>
+          {askSuggestions(audienceOf(state.profile.role, state.profile.persona)).map((k) => (
+            <Pressable
+              key={k}
+              onPress={() => { setText(t(k)); setFromVoice(false); input.current?.focus(); }}
+              accessibilityRole="button"
+              accessibilityHint={t('ask.suggestHint')}
+              style={({ pressed }) => [styles.suggest, pressed && { borderColor: colors.primary }]}
+            >
+              <Ionicons name="sparkles-outline" size={16} color={colors.primary} />
+              <T v="small" style={{ flex: 1 }}>{t(k)}</T>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
       <View style={{ gap: space.sm }} accessibilityLiveRegion="polite">
         {msgs.map((m) =>
           m.from === 'me' ? (
@@ -275,6 +294,10 @@ function AgentReply({ result, lang, onReport }: { result: AskResult; lang: strin
 }
 
 const styles = StyleSheet.create({
+  suggest: {
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingHorizontal: space.md, paddingVertical: space.sm,
+    borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface,
+  },
   bubble: { maxWidth: '88%', padding: 12, borderRadius: radius.lg, gap: space.xs },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: 4, flexDirection: 'row', alignItems: 'center', gap: 6 },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 4 },
