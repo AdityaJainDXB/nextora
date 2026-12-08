@@ -19,7 +19,7 @@
     "@expo/vector-icons": "^15.0.2",
     "@gluestack-ui/core": "^5.0.16",
     "@gluestack-ui/utils": "^5.0.6",
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.1.1",
     "babel-preset-expo": "~58.0.28",
     "expo": "~58.0.26",
     "expo-asset": "~58.0.19",
