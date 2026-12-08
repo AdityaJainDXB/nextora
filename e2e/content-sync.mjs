@@ -1,9 +1,8 @@
 // Appverse content seeded through the real V7 seed script (a moderator account
 // signed in with the normal SDK, obeying the rules), filters, review badges, live
 // content updates, and checklist progress sync between two "devices".
-import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
-import { ROOT, L, OUT, FSB, OWNER, PW, reporter, clearAll, users, sleep, until, createAuthUser, ownerSet, pageHelpers, signUpUI, watchErrors } from './lib.mjs';
+import { ROOT, L, OUT, FSB, OWNER, PW, reporter, clearAll, users, sleep, until, createAuthUser, ownerSet, pageHelpers, signUpUI, watchErrors, launch } from './lib.mjs';
 
 const { check, done } = reporter();
 await clearAll();
@@ -34,7 +33,7 @@ try {
   check('seed script refuses a non-moderator', false, 'exited 0');
 } catch (e) { check('seed script refuses a non-moderator', /not a moderator/.test(`${e.stdout}${e.stderr}`)); }
 
-const browser = await chromium.launch();
+const browser = await launch();
 const errors = [];
 async function device(name) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

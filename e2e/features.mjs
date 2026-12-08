@@ -1,8 +1,7 @@
 // Forum, meetups and the assistant, as the seeded demo newcomer (emulators only).
-import { chromium } from 'playwright';
-import { BASE, reporter, list, sleep, tr } from './lib.mjs';
+import { BASE, reporter, list, sleep, tr, launch, DEMO_PW } from './lib.mjs';
 const { check, done } = reporter(); const errors = [];
-const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const b = await launch();
 const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 p.on('pageerror', (e) => errors.push(e.message.slice(0, 120)));
 const go = async (r) => { await p.goto(BASE + r); await p.waitForTimeout(3500); };
@@ -10,9 +9,9 @@ const body = () => p.innerText('body');
 await go('/language'); await p.getByText('English', { exact: true }).first().click(); await p.waitForTimeout(500);
 const c = p.getByRole('button', { name: /Continue/ }); if (await c.count()) await c.first().click(); await p.waitForTimeout(2000);
 await go('/auth'); await p.getByText('Sign in', { exact: true }).first().click(); await p.waitForTimeout(600);
-await p.locator('input').first().fill('demo@nextora.app'); await p.locator('input[type=password]').first().fill(process.env.DEMO_PW);
+await p.locator('input').first().fill('demo@nextora.app'); await p.locator('input[type=password]').first().fill(DEMO_PW);
 await p.getByRole('button', { name: 'Sign in', exact: true }).last().click(); await p.waitForTimeout(7000);
-await go('/home'); check('signed in to Home', /First 48 hours/.test(await body()));
+await go('/home'); check('signed in to Home', /first 48 hours/i.test(await body()));
 check('checklist shows SIM providers', /Etisalat|du/.test(await body()));
 
 // Forum

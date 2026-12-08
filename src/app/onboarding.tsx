@@ -76,7 +76,7 @@ export default function Onboarding() {
       // Saved to Firestore first; a function then publishes only the visible fields.
       await saveProfile(user.uid, final);
       update((s) => ({ ...s, profile: final, pending: null }));
-      if (editing) router.back();
+      if (editing) { if (router.canGoBack()) router.back(); else router.replace('/me'); }
       else router.replace('/home');
     } catch (e) {
       setSaveErr(t(`authErr.${errorKey(e)}`));

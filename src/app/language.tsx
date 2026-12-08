@@ -25,7 +25,7 @@ export default function LanguageScreen() {
   const confirm = () => {
     update((s) => ({ ...s, language: pick }));
     if (user && status === 'ready') saveLanguage(user.uid, pick).catch(() => {});
-    if (from === 'settings') router.back();
+    if (from === 'settings') { if (router.canGoBack()) router.back(); else router.replace('/me'); }
     else router.replace('/welcome');
   };
 

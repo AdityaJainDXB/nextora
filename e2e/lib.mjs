@@ -1,6 +1,8 @@
 // Shared helpers for the e2e scripts. Emulators only (project demo-nextora).
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { chromium } from 'playwright';
 
 export const ROOT = process.env.NEXTORA_ROOT || path.resolve(process.cwd(), '..');
 export const BASE = process.env.E2E_BASE_URL || 'http://localhost:8082';
@@ -15,6 +17,37 @@ export const AUTH = 'http://127.0.0.1:9099';
 export const FSB = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
 export const OWNER = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
 export const PW = 'correct-horse-9';
+/** Emulator-only demo account password, the fixture from scripts/seedDemo.ts. */
+export const DEMO_PW = process.env.DEMO_PW ?? 'NextoraDemo2026!';
+
+/** Launches Chromium, falling back to any cached headless shell when the exact build
+ *  Playwright wants is not downloaded yet (avoids a large download for local runs). */
+export async function launch(opts = {}) {
+  try { return await chromium.launch(opts); } catch (e) {
+    const cache = path.join(os.homedir(), 'Library/Caches/ms-playwright');
+    const dirs = fs.existsSync(cache) ? fs.readdirSync(cache).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse() : [];
+    for (const d of dirs) {
+      const exe = path.join(cache, d, 'chrome-headless-shell-mac-arm64', 'chrome-headless-shell');
+      if (fs.existsSync(exe)) return chromium.launch({ ...opts, executablePath: exe });
+    }
+    throw e;
+  }
+}
+
+// Guard: these scripts create and delete accounts, so they must never reach real Firebase.
+// Metro caches the inlined app config, so USE_EMULATORS=1 alone is not proof: read the
+// served bundle and stop unless it says useEmulators:true. Start the app with
+// `npm run web:local` (which clears the cache).
+{
+  const html = await fetch(BASE).then((r) => r.text()).catch(() => '');
+  const src = html.match(/src="([^"]*\.bundle[^"]*)"/)?.[1];
+  const bundle = src ? await fetch(new URL(src, BASE)).then((r) => r.text()).catch(() => '') : '';
+  if (!/useEmulators\\?":true/.test(bundle)) {
+    console.error(`e2e: ${BASE} is not running against the Firebase emulators (useEmulators is not true in its bundle).\n` +
+      'Stop it and start `npm run emulators` and `npm run web:local -- --port 8082`. Refusing to run.');
+    process.exit(2);
+  }
+}
 
 export function reporter() {
   const log = []; let pass = 0, fail = 0;

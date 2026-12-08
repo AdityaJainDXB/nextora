@@ -2,12 +2,11 @@
 // the device from publicProfiles; all writes are direct Firestore writes checked by
 // the rules. Covers matching on/off, ignore/undo, request with filtered intro, accept,
 // realtime chat, link refusal, mutual reveal, directory, report, block, deletion.
-import { chromium } from 'playwright';
-import { L, tr, OUT, reporter, clearAll, users, list, getDocRaw, until, pageHelpers, signUpUI, deleteAccountUI, watchErrors } from './lib.mjs';
+import { L, tr, OUT, reporter, clearAll, users, list, getDocRaw, until, pageHelpers, signUpUI, deleteAccountUI, watchErrors, launch } from './lib.mjs';
 
 const { check, done } = reporter();
 await clearAll();
-const browser = await chromium.launch();
+const browser = await launch();
 const errors = [];
 async function newPage(name) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

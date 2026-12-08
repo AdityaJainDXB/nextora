@@ -1,10 +1,9 @@
 // Each persona choice must change Home (title, intro, shortcuts), Ask (suggested questions) and Guides (order).
 // Run against the emulators and the web build on :8082. Saves screenshots to e2e/shots/persona-*.png.
-import { chromium } from 'playwright';
-import { L, OUT, pageHelpers, reporter, signUpUI, tr, watchErrors } from './lib.mjs';
+import { L, OUT, pageHelpers, reporter, signUpUI, tr, watchErrors, launch } from './lib.mjs';
 
 const { check, done } = reporter();
-const b = await chromium.launch();
+const b = await launch();
 const errors = [];
 const firstGuide = { justArrived: 'timeline', family: 'schools', moving: 'property', belong: 'events', guide: 'events' };
 const shortcut = { justArrived: 'guides.card_timeline', family: 'guides.card_schools', moving: 'guides.card_property', belong: 'events.meetups', guide: 'home.matchesCta' };

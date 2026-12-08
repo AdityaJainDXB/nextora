@@ -74,7 +74,7 @@ export default function HostEvent() {
     setBusy(true);
     setErr(null);
     try {
-      if (editing) { await editEvent(id!, input); router.back(); }
+      if (editing) { await editEvent(id!, input); if (router.canGoBack()) router.back(); else router.replace(`/events/${id}`); }
       else { const newId = await hostEvent(input, state.profile!.displayName); router.replace(`/events/${newId}`); }
     } catch (e) {
       const code = (e as { code?: string }).code ?? '';

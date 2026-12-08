@@ -81,7 +81,7 @@ export function Button({
       accessibilityLabel={a11y ?? label}
       accessibilityState={{ disabled: !!disabled }}
       className={`${small ? 'px-4 py-1.5' : 'px-5 py-3.5'} ${kind === 'outlineLight' ? 'bg-transparent border border-white/70' : ''} ${disabled ? 'opacity-100 bg-secondary border-0' : ''} ${textColor && kind === 'ghost' ? 'data-[hover=true]:bg-white/10 data-[active=true]:bg-white/10' : ''}`}
-      style={{ minHeight: small ? 36 : 50 }}
+      style={{ minHeight: small ? 44 : 50 }}
     >
       {art && !disabled ? <NIcon name={art} size={small ? 18 : 20} /> : icon ? <Ionicons name={icon} size={small ? 15 : 17} color={c} style={flip ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
       <T v={small ? 'small' : 'body'} w="semibold" color={c} center style={{ flexShrink: 1 }}>{label}</T>
@@ -218,10 +218,11 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
 export function ToggleRow({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
     <Row style={styles.toggleRow} gap={space.md}>
-      <View style={{ flex: 1 }}>
+      {/* The whole text area toggles too, so the target is not just the 40×20 switch. */}
+      <Pressable style={{ flex: 1 }} onPress={() => onChange(!value)} accessible={false}>
         <T v="small" w="semibold">{label}</T>
         {hint ? <T v="tiny" color={colors.textMuted}>{hint}</T> : null}
-      </View>
+      </Pressable>
       <Switch
         value={value}
         onValueChange={onChange}

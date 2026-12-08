@@ -1,13 +1,12 @@
 // Accounts on the emulators (V7, Spark plan): age gate, sign-up, onboarding, email
 // verification, consent log, export, sign-out/in, client-side deletion with password.
 // Checks stored data through the emulator REST APIs (owner access), not just the UI.
-import { chromium } from 'playwright';
 import fs from 'node:fs';
-import { L, tr, OUT, P, AUTH, PW, reporter, until, clearAll, users, getDocRaw, list, pageHelpers, watchErrors } from './lib.mjs';
+import { L, tr, OUT, P, AUTH, PW, reporter, until, clearAll, users, getDocRaw, list, pageHelpers, watchErrors, launch } from './lib.mjs';
 
 const { check, done } = reporter();
 await clearAll();
-const browser = await chromium.launch();
+const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
 const page = await ctx.newPage();
 const errors = [];

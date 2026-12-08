@@ -76,7 +76,7 @@
     "start:demo": "APP_ENV=demo expo start --go --lan --port 8085",
     "demo:backend": "firebase emulators:start --project demo-nextora --only auth,firestore",
     "demo:seed": "tsx scripts/seedDemo.ts",
-    "web:local": "USE_EMULATORS=1 expo start --web",
+    "web:local": "USE_EMULATORS=1 expo start --web --clear",
     "test": "firebase emulators:exec --project demo-nextora --only firestore \"vitest run\"",
     "seed:content": "tsx scripts/seedContent.ts",
     "deploy:rules": "npm test && firebase deploy --only firestore:rules,firestore:indexes",
