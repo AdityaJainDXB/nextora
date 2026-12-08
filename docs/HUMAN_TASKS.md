@@ -16,6 +16,7 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 | 7 | Sign up test users in the app (email + password) | Needed for matching, chats, forum and the moderator | — | Free | Users appear in Firebase console > Authentication | [ ] |
 | 8 | Set the **moderator role** (steps below) | Moderation powers come only from `roles/{uid}`, set by a human | Firebase console > Firestore | Free | That user sees moderator actions in the app | [ ] |
 | 9 | Supply **real content** (`data/seed/*.json`) and **native-speaker reviews** | The app shows only checked content; production offers only reviewed languages | — | Free | `npm run seed:content -- --env dev` loads your files; in `locales/meta.ts` each reviewed language has `reviewedBy`, `reviewedOn` and `released: true` | [ ] |
+| 10 | Add `nextora-psi.vercel.app` and `adityajaindxb.github.io` to **Authentication > Settings > Authorized domains** | "Email me a sign-in link" returns to the live site; Firebase only allows listed domains (today: localhost and the firebaseapp/web.app domains) | Firebase console > Authentication > Settings | Free | Both domains are listed; a sign-in link sent from each live site opens and signs in | [ ] |
 
 ## Step 8 in detail: make a user a moderator
 

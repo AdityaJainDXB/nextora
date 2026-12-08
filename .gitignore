@@ -72,3 +72,6 @@ config/vercel-project.json
 
 # The example file is documentation, not secrets
 !.env.example
+
+# Agent scratch worktrees
+.claude/worktrees/

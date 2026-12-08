@@ -95,7 +95,12 @@ export async function refreshVerification(user: User) {
 
 /** Where the sign-in link returns to. On native this needs a configured link domain. */
 function linkUrl(): string | null {
-  if (Platform.OS === 'web') return `${window.location.origin}/auth-link`;
+  if (Platform.OS === 'web') {
+    // GitHub Pages serves the app under a base path (e.g. /nextora); the link must come back inside it.
+    const base: unknown = Constants.expoConfig?.experiments?.baseUrl;
+    const prefix = typeof base === 'string' ? base.replace(/\/+$/, '') : '';
+    return `${window.location.origin}${prefix}/auth-link`;
+  }
   const domain: unknown = Constants.expoConfig?.extra?.emailLinkDomain;
   // Expo turns a null config value into {}, so check for a real string.
   return typeof domain === 'string' && domain ? `https://${domain}/auth-link` : null;
