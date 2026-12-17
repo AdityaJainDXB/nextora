@@ -32,23 +32,22 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 5. Add field: name `role`, type **string**, value `moderator`. Save.
 6. In the app, sign out and back in as that user.
 
-## Releasing the security changes (dev project)
+## Security release (dev project): done 2026-12-17
 
-Do these in order. Nothing here has been run against `nextora-dev-68159`.
+Pull request 22 is merged, both websites serve it, the Worker is deployed and `nextora-dev-68159` runs the rules and indexes from `main`.
 
-1. `git checkout rules-step1`, then `npm run deploy:rules -- --project nextora-dev-68159`. These rules only add what the new app needs; the app that is live now keeps working. Then wait until Firestore > Indexes shows everything as **Enabled**, including the single-field settings for `votes.uid` and `rsvps.uid`. Until then the new app's directory and account deletion fail.
-2. Merge the `fix/rules-security` pull request. `main` needs a pull request with passing `app` and `worker` checks. Merging publishes the website.
-3. `cd worker && npx wrangler deploy` (creates the `RateLimiter` Durable Object).
-4. Check the website headers: `curl -sI https://nextora-psi.vercel.app` should list `content-security-policy`, `x-frame-options`, `x-content-type-options`, `referrer-policy` and `permissions-policy`.
-5. Do task 15, then from `fix/rules-security` or `main` run `npm run deploy:rules -- --project nextora-dev-68159`.
+**Do not deploy the `rules-step1` branch.** It was a temporary step for the release and would put weaker rules back.
 
-Between steps 2 and 5, moderators can still read chats through the database rules, and deleting an account still removes the whole chat for both people, although the new privacy text says otherwise. Keep that gap short.
+Still to do:
 
-After step 5, anyone still on the old app (an open tab, an old Expo Go copy) can't post, reply, message, send requests or host until they reload or update. The old app also can't delete an account that has a conversation: it stops with an error and keeps the account.
+- [ ] Sign in on the live site and ask the assistant one question. This is the first real use of the `RateLimiter` Durable Object.
+- [ ] Approve meetup hosts (task 15).
 
-Any later change to `firestore.rules` or the indexes must be deployed to both `nextora-dev-68159` and `nextora-prod`.
+Anyone on a copy of the app from before this release (an open tab, an old Expo Go copy) can't post, reply, message, send requests or host until they reload or update, and can't delete an account that has a conversation.
 
 People appear in the directory only after they open the new app once.
+
+Any later change to `firestore.rules` or the indexes must be deployed to both `nextora-dev-68159` and `nextora-prod`.
 
 ## Moving the website to `nextora-prod`
 
