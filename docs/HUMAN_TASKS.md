@@ -36,7 +36,7 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 
 Do these in order. Nothing here has been run against `nextora-dev-68159`.
 
-1. `git checkout rules-step1`, then `npm run deploy:rules -- --project nextora-dev-68159`. These rules only add what the new app needs; the app that is live now keeps working.
+1. `git checkout rules-step1`, then `npm run deploy:rules -- --project nextora-dev-68159`. These rules only add what the new app needs; the app that is live now keeps working. Then wait until Firestore > Indexes shows everything as **Enabled**, including the single-field settings for `votes.uid` and `rsvps.uid`. Until then the new app's directory and account deletion fail.
 2. Merge the `fix/rules-security` pull request. `main` needs a pull request with passing `app` and `worker` checks. Merging publishes the website.
 3. `cd worker && npx wrangler deploy` (creates the `RateLimiter` Durable Object).
 4. Check the website headers: `curl -sI https://nextora-psi.vercel.app` should list `content-security-policy`, `x-frame-options`, `x-content-type-options`, `referrer-policy` and `permissions-policy`.
@@ -44,7 +44,9 @@ Do these in order. Nothing here has been run against `nextora-dev-68159`.
 
 Between steps 2 and 5, moderators can still read chats through the database rules, and deleting an account still removes the whole chat for both people, although the new privacy text says otherwise. Keep that gap short.
 
-After step 5, anyone still on the old app (an open tab, an old Expo Go copy) can't post, reply, message, send requests or host until they reload or update.
+After step 5, anyone still on the old app (an open tab, an old Expo Go copy) can't post, reply, message, send requests or host until they reload or update. The old app also can't delete an account that has a conversation: it stops with an error and keeps the account.
+
+Any later change to `firestore.rules` or the indexes must be deployed to both `nextora-dev-68159` and `nextora-prod`.
 
 People appear in the directory only after they open the new app once.
 
