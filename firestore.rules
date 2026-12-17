@@ -225,9 +225,16 @@ service cloud.firestore {
 
     // A reported conversation is kept as evidence. Members can't read this, so the other
     // person isn't told they were reported.
+    // Only together with a new report about the other person in that conversation.
+    function reportsOtherMember(cid) {
+      let id = getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastReportId;
+      let report = getAfter(/databases/$(database)/documents/reports/$(id)).data;
+      return report.createdAt == request.time && report.reporter == request.auth.uid
+        && report.targetType == 'user' && report.target != request.auth.uid && report.target in conn(cid).members;
+    }
     match /frozenChats/{cid} {
       allow read: if isMod();
-      allow create, update: if verified() && isMember(cid)
+      allow create, update: if verified() && isMember(cid) && reportsOtherMember(cid)
         && onlyKeys(['at']) && request.resource.data.at == request.time;
       allow delete: if false;
     }
