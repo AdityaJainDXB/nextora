@@ -105,6 +105,20 @@
   ],
   "fieldOverrides": [
     {
+      "collectionGroup": "replies",
+      "fieldPath": "authorUid",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
       "collectionGroup": "blocked",
       "fieldPath": "uid",
       "indexes": [

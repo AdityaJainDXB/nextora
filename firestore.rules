@@ -47,9 +47,10 @@ service cloud.firestore {
       allow read, delete: if isUser(uid);
       allow create, update: if isUser(uid)
         && onlyKeys(['lastRequestAt', 'lastMessageAt', 'lastPostAt', 'lastReplyAt', 'lastReportAt', 'lastEventAt',
-                     'lastRequestId', 'lastMessageId', 'lastPostId', 'lastReplyId', 'lastReportId', 'lastEventId'])
+                     'lastRequestId', 'lastMessageId', 'lastPostId', 'lastReplyId', 'lastReportId', 'lastEventId',
+                     'lastTranslationAt', 'lastTranslationId'])
         && stepOk('lastEventAt', 300) && stepOk('lastRequestAt', 30) && stepOk('lastMessageAt', 1) && stepOk('lastPostAt', 60)
-        && stepOk('lastReplyAt', 10) && stepOk('lastReportAt', 10);
+        && stepOk('lastReplyAt', 10) && stepOk('lastReportAt', 10) && stepOk('lastTranslationAt', 30);
     }
 
     // ---------- account ----------
@@ -209,7 +210,7 @@ service cloud.firestore {
     }
 
     match /chats/{cid}/messages/{mid} {
-      allow read: if verified() && isMember(cid);
+      allow read: if isMod() || (verified() && isMember(cid));
       allow create: if verified() && isMember(cid)
         && conn(cid).status == 'connected'
         && onlyKeys(['from', 'text', 'at'])
@@ -220,6 +221,15 @@ service cloud.firestore {
         && stamped('lastMessageAt');
       allow update: if false;
       allow delete: if isMember(cid); // account deletion
+    }
+
+    // A reported conversation is kept as evidence. Members can't read this, so the other
+    // person isn't told they were reported.
+    match /frozenChats/{cid} {
+      allow read: if isMod();
+      allow create, update: if verified() && isMember(cid)
+        && onlyKeys(['at']) && request.resource.data.at == request.time;
+      allow delete: if false;
     }
 
     // ---------- reports and moderation ----------
@@ -336,7 +346,8 @@ service cloud.firestore {
           && request.resource.data.editedAt == request.time)
         // Author or moderator soft-deletes: a tombstone with empty title and body.
         || ((request.auth.uid == resource.data.authorUid || isMod())
-          && changedOnly(['deleted', 'title', 'body', 'updatedAt'])
+          && changedOnly(['deleted', 'title', 'body', 'displayName', 'updatedAt'])
+          && request.resource.data.get('displayName', '') in [resource.data.get('displayName', ''), '']
           && request.resource.data.deleted == true
           && request.resource.data.title == '' && request.resource.data.body == ''
           && request.resource.data.updatedAt == request.time)
@@ -369,7 +380,8 @@ service cloud.firestore {
           && (request.resource.data.isSample == true || stamped('lastReplyAt'));
         allow update: if signedIn()
           && (request.auth.uid == resource.data.authorUid || isMod())
-          && changedOnly(['deleted', 'body'])
+          && changedOnly(['deleted', 'body', 'displayName'])
+          && request.resource.data.get('displayName', '') in [resource.data.get('displayName', ''), '']
           && request.resource.data.deleted == true && request.resource.data.body == '';
         allow delete: if isMod() && resource.data.isSample == true;
       }
@@ -452,6 +464,11 @@ service cloud.firestore {
           && request.resource.data.at == request.time;
         allow delete: if isUser(uid) || (signedIn() && get(/databases/$(database)/documents/events/$(eid)).data.hostUid == request.auth.uid);
       }
+    }
+
+    // Lets people find their own replies to remove them with their account.
+    match /{path=**}/replies/{rid} {
+      allow read: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
 
     // Everything else is closed.
