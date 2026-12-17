@@ -2,7 +2,7 @@
 // the device from publicProfiles; all writes are direct Firestore writes checked by
 // the rules. Covers matching on/off, ignore/undo, request with filtered intro, accept,
 // realtime chat, link refusal, mutual reveal, directory, report, block, deletion.
-import { L, tr, OUT, reporter, clearAll, users, list, getDocRaw, until, pageHelpers, signUpUI, deleteAccountUI, watchErrors, launch } from './lib.mjs';
+import { L, tr, OUT, reporter, clearAll, users, list, getDocRaw, ownerSet, until, pageHelpers, signUpUI, deleteAccountUI, watchErrors, launch } from './lib.mjs';
 
 const { check, done } = reporter();
 await clearAll();
@@ -111,6 +111,24 @@ try {
   await G.getByRole('button', { name: L.chat.report, exact: true }).last().click(); await G.waitForTimeout(2500);
   const reps = await list('reports');
   check('report ticket created with status open and SLA hours', reps.length === 1 && reps[0].fields.status?.stringValue === 'open' && !!(reps[0].fields.slaHours ?? reps[0].fields.slaDueAt), reps[0] ? Object.keys(reps[0].fields).join(',') : 'none');
+
+  // ---- Report one message; a moderator sees that quote and no more of the chat ----
+  const reported = 'The red line, Mall of the Emirates station.';
+  await n.go(`/chat/${cid}`);
+  await N.getByRole('button', { name: reported }).click(); await N.waitForTimeout(600);
+  await N.getByRole('checkbox', { name: new RegExp(`^${L.report.scam},`) }).click();
+  await N.getByRole('button', { name: L.chat.report, exact: true }).last().click(); await N.waitForTimeout(2500);
+  const M = await newPage('M');
+  await signUpUI(M, { name: 'Mona', persona: 'family', email: `mod.${t0}@example.com`, extraLang: true });
+  const mUid = (await users()).find((u) => u.email.startsWith('mod')).localId;
+  await ownerSet(`roles/${mUid}`, { role: { stringValue: 'moderator' } });
+  const m = pageHelpers(M);
+  await m.go('/moderation');
+  check('moderator sees the quoted message', await until(() => m.has(reported), 10000));
+  check('moderator sees none of the rest of the chat', !(await m.has('Which metro line is closest')));
+  await m.go(`/chat/${cid}`);
+  check('moderator opening the chat sees no messages', !(await m.has(reported)) && !(await m.has('Which metro line is closest')));
+  await M.screenshot({ path: `${OUT}match-6-moderator-chat.png` });
 
   // ---- Block ----
   await n.go(`/chat/${cid}`);
