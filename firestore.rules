@@ -13,7 +13,7 @@ service cloud.firestore {
     // Roles live in roles/{uid}, set by a person in the Firebase console.
     function roleOf(uid) {
       return exists(/databases/$(database)/documents/roles/$(uid))
-        ? get(/databases/$(database)/documents/roles/$(uid)).data.role : 'none';
+        ? get(/databases/$(database)/documents/roles/$(uid)).data.get('role', 'none') : 'none';
     }
     function isMod() { return signedIn() && roleOf(request.auth.uid) in ['moderator', 'admin']; }
     function blockedEitherWay(a, b) {
@@ -137,6 +137,21 @@ service cloud.firestore {
     }
 
     // ---------- matching decisions ----------
+    // Says only enough to search on. Names and details are read one profile at a time, which a
+    // block refuses; a list can't be filtered per person.
+    function mirrorsProfile(uid) {
+      let p = getAfter(/databases/$(database)/documents/publicProfiles/$(uid)).data;
+      return request.resource.data.role == p.role
+        && request.resource.data.get('emirate', null) == p.get('emirate', null)
+        && request.resource.data.get('languages', null) == p.get('languages', null);
+    }
+    match /directory/{uid} {
+      allow get: if isUser(uid);
+      allow list: if verified() && request.query.limit <= 200;
+      allow create, update: if isUser(uid) && onlyKeys(['role', 'emirate', 'languages']) && mirrorsProfile(uid);
+      allow delete: if isUser(uid);
+    }
+
     match /matchDecisions/{uid}/items/{other} {
       allow read, delete: if isUser(uid);
       allow create, update: if isUser(uid) && other != uid
@@ -240,9 +255,18 @@ service cloud.firestore {
     }
 
     // ---------- reports and moderation ----------
+    function quoted(r) {
+      let chat = get(/databases/$(database)/documents/connections/$(r.contextId)).data;
+      return r.targetType == 'user' && r.target != request.auth.uid && request.auth.uid in chat.members
+        && ((r.messageId == 'intro' && chat.from == r.target && chat.intro == r.quote)
+          || (r.messageId != 'intro'
+            && get(/databases/$(database)/documents/chats/$(r.contextId)/messages/$(r.messageId)).data.from == r.target
+            && get(/databases/$(database)/documents/chats/$(r.contextId)/messages/$(r.messageId)).data.text == r.quote));
+    }
     match /reports/{id} {
       allow create: if verified()
-        && onlyKeys(['reporter', 'targetType', 'target', 'reason', 'note', 'contextId', 'status', 'assignee', 'createdAt', 'slaHours'])
+        && onlyKeys(['reporter', 'targetType', 'target', 'reason', 'note', 'contextId', 'messageId', 'quote', 'status', 'assignee', 'createdAt', 'slaHours'])
+        && (!request.resource.data.keys().hasAny(['messageId', 'quote']) || quoted(request.resource.data))
         && request.resource.data.reporter == request.auth.uid
         && request.resource.data.targetType in ['user', 'post', 'reply', 'event']
         && str(request.resource.data.target, 1, 128)
@@ -397,7 +421,8 @@ service cloud.firestore {
         allow read: if isUser(uid) || isMod(); // moderators list votes to remove sample posts
         // One vote per person: a second create is an update, which is denied.
         allow create: if verified() && isUser(uid)
-          && onlyKeys(['at']) && request.resource.data.at == request.time
+          && onlyKeys(['at', 'uid']) && request.resource.data.at == request.time
+          && request.resource.data.get('uid', request.auth.uid) == request.auth.uid
           && getAfter(forumPost(pid)).data.upvotes == get(forumPost(pid)).data.upvotes + 1;
         allow update: if false;
         allow delete: if (isUser(uid)
@@ -466,7 +491,8 @@ service cloud.firestore {
         allow list: if signedIn() && get(/databases/$(database)/documents/events/$(eid)).data.hostUid == request.auth.uid;
         allow create, update: if isUser(uid) && verified()
           && get(/databases/$(database)/documents/events/$(eid)).data.status == 'scheduled'
-          && onlyKeys(['status', 'at'])
+          && onlyKeys(['status', 'at', 'uid'])
+          && request.resource.data.get('uid', uid) == uid
           && request.resource.data.status in ['going', 'maybe', 'notNow']
           && request.resource.data.at == request.time;
         allow delete: if isUser(uid) || (signedIn() && get(/databases/$(database)/documents/events/$(eid)).data.hostUid == request.auth.uid);
@@ -476,6 +502,12 @@ service cloud.firestore {
     // Lets people find their own replies to remove them with their account.
     match /{path=**}/replies/{rid} {
       allow read: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
+    match /{path=**}/votes/{voteId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /{path=**}/rsvps/{rsvpId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Everything else is closed.
