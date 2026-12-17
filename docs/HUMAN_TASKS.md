@@ -20,6 +20,7 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 | 11 | Turn on **Google** in Authentication > Sign-in method (pick a support email) | "Continue with Google" is built; until this is on, it shows "This sign-in option isn't switched on yet" | Firebase console > Authentication > Sign-in method | Free | Google sign-in works on both live sites | [x] 2026-12-08: reported by the team (not re-tested here) |
 | 12 | Turn on **Apple** in Authentication > Sign-in method (Services ID, key, Key ID, Team ID; add Firebase's `__/auth/handler` URL to the Services ID) | "Continue with Apple" is built and waits on this | Apple Developer + Firebase console | **PAID**: Apple Developer Program $99/yr | Apple sign-in works on both live sites | [ ] |
 | 13 | Native-speaker review of the 13 AI-drafted languages (te, pa, gu, mr, kn, si, ps, fa, zh, fr, id, sw, am) | They are machine drafts; production offers only reviewed ones | — | Free | `reviewedBy`, `reviewedOn`, `released: true` set in `locales/meta.ts` | [ ] |
+| 14 | Check the privacy, consent, account-deletion and moderator text in every language, including `hi`, `ar`, `ur`, `ml`, `ta`, `bn`, `ne`, `tl`, `ru` | It was rewritten in December 2026 to match what the app does; the translations are machine drafts | — | Free | A native speaker (and ideally someone legal, for the English) has signed it off | [ ] |
 
 ## Step 8 in detail: make a user a moderator
 

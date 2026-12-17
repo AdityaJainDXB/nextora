@@ -29,6 +29,7 @@ afterAll(async () => env?.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
   await seed(async (f) => {
+    for (const u of ['guide', 'newbie']) await setDoc(doc(f, `users/${u}`), { language: 'en' });
     await setDoc(doc(f, 'users/guide/private/profile'), { role: 'volunteer' });
     await setDoc(doc(f, 'publicProfiles/guide'), { displayName: 'Anjali', role: 'volunteer' });
     await setDoc(doc(f, 'users/newbie/private/profile'), { role: 'newcomer' });

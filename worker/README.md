@@ -19,7 +19,7 @@ The `X-Model` response header names the model that answered.
 - CORS: exact `ALLOWED_ORIGINS` only. Requests with no `Origin` header (the native app) are allowed.
 - Size: `/ask` and `/translate` bodies up to 2 KB. `/transcribe` audio up to about 1 MB decoded. Larger requests get `413`.
 - Rate limit: 20 requests per user per hour across all routes, then `429`.
-- Errors: `401` bad/missing token, `403` origin, `413` size, `429` rate, `503 {"error":"unavailable"}` when every model fails.
+- Errors: `401` bad/missing token or unverified email, `403` origin, `413` size, `429` rate, `503 {"error":"unavailable"}` when every model fails.
 - Model fallback: models are tried in order (at most 3). 404/429/500/503/8 s timeout moves to the next model; other errors stop. A model that returns 404 is skipped for 1 hour.
 - Logs contain only `{route, status, model}`. No message text, audio, tokens or key.
 
@@ -36,8 +36,8 @@ Without the `RATE` KV binding the Worker uses per-isolate memory. That works, bu
 
 ## Free plan notes
 - Workers Free: 100k requests/day, 10 ms CPU per request. Waiting on Gemini is I/O, so it does not count as CPU time.
-- KV Free: 100k reads and 1k writes per day. Each successful request writes once to the rate counter, so about 1k AI calls/day fit before KV writes run out (after that, writes fail silently and the limit stops counting). Check this if usage grows.
-- KV is eventually consistent, so the rate limit is approximate.
+- KV Free: 100k reads and 1k writes per day. Each successful request writes once to the rate counter, so about 1k AI calls/day fit before KV writes run out (after that, the limit is counted in each isolate's memory, so it is only best effort). Check this if usage grows.
+- KV is eventually consistent and has no atomic increment, so parallel requests can get past the limit. An exact limit needs a Durable Object.
 
 ## Tests
 `cd worker && npm test` (vitest, mocked fetch, RSA keys generated in the test). `npx tsc --noEmit -p worker` for types.

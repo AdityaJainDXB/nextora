@@ -46,6 +46,7 @@ afterAll(async () => env?.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
   await seed(async (f) => {
+    for (const u of ['alice', 'bob', 'carol']) await setDoc(doc(f, `users/${u}`), { language: 'en' });
     for (const u of ['bob', 'carol']) {
       await setDoc(doc(f, `users/${u}/private/profile`), { ...priv, displayName: u });
       await setDoc(doc(f, `publicProfiles/${u}`), { displayName: u, role: 'volunteer', persona: 'family', isTeam: false });
@@ -54,6 +55,7 @@ beforeEach(async () => {
 });
 
 describe('account doc and age gate', () => {
+  beforeEach(async () => { await seed((f) => deleteDoc(doc(f, 'users/alice'))); });
   it('owner creates it once with server times', async () => {
     await assertSucceeds(setDoc(doc(as('alice'), 'users/alice'), { ageConfirmedAt: serverTimestamp(), createdAt: serverTimestamp(), language: 'en' }));
   });

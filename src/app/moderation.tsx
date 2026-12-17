@@ -10,6 +10,7 @@ import { useLang } from '../lib/lang';
 import {
   forumErrorKey, setHidden, setReportStatus, useHiddenPosts, useIsMod, useReports, type Report, type ReportStatus,
 } from '../lib/forum';
+import { getConversation } from '../lib/connect';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type Tab = 'queue' | 'closed' | 'hidden';
@@ -25,6 +26,7 @@ export default function Moderation() {
   const [tab, setTab] = useState<Tab>('queue');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [chat, setChat] = useState<{ report: string; lines: { from: string; text: string }[] } | null>(null);
   const [toast, showToast] = useToast();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const me = user?.uid ?? '';
@@ -94,6 +96,18 @@ export default function Moderation() {
                       onPress={() => act(r.id, () => setReportStatus(r.id, s, r.assignee ?? me, note))} />
                   ))}
                 </Row>
+                {r.targetType === 'user' ? (
+                  <Button small kind="secondary" label={t('mod.viewChat')} disabled={busy === r.id}
+                    onPress={() => getConversation(r.reporter, r.target).then((lines) => setChat({ report: r.id, lines })).catch((e) => showToast(t(forumErrorKey(e))))} />
+                ) : null}
+                {chat?.report === r.id ? (
+                  chat.lines.length === 0 ? <T v="small" color={colors.textMuted}>{t('mod.noChat')}</T>
+                    : chat.lines.map((line, i) => (
+                      <T key={i} v="small">
+                        <T v="small" w="semibold">{line.from === r.reporter ? t('mod.reporter') : t('mod.reported')}: </T>{line.text}
+                      </T>
+                    ))
+                ) : null}
                 {pid ? (
                   <Row wrap gap={space.xs}>
                     <Button small kind="secondary" label={t('mod.open')} onPress={() => router.push(`/forum/${pid}`)} />

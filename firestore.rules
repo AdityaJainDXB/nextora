@@ -9,7 +9,11 @@ service cloud.firestore {
     // ---------- helpers ----------
     function signedIn() { return request.auth != null; }
     function isUser(uid) { return signedIn() && request.auth.uid == uid; }
-    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function emailVerified() { return signedIn() && request.auth.token.email_verified == true; }
+    // The account doc is only written after the age question, so it stands for having passed it.
+    function hasAccount(uid) { return exists(/databases/$(database)/documents/users/$(uid)); }
+    // Moderators are appointed by hand and may have been created in the console without one.
+    function verified() { return emailVerified() && (hasAccount(request.auth.uid) || isMod()); }
     // Roles live in roles/{uid}, set by a person in the Firebase console.
     function roleOf(uid) {
       return exists(/databases/$(database)/documents/roles/$(uid))
@@ -26,9 +30,11 @@ service cloud.firestore {
     function listOf(v, max) { return v is list && v.size() <= max; }
     // Contact details and links are only shared through the mutual reveal.
     function safeText(t) {
-      return !t.matches('(?s).*[0-9][0-9 ().+-]{6,}[0-9].*')
+      return !t.matches('(?s).*\\p{Nd}[\\p{Nd} ().+-]{6,}\\p{Nd}.*')
         && !t.matches('(?s).*[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}.*')
-        && !t.matches('(?si).*(https?://|www[.]).*');
+        && !t.matches('(?si).*(https?://|www[.]).*')
+        && !t.matches('(?si).*\\b[a-z0-9-]+[.](com|net|org|ae|io|me|ly|link|xyz|gg|app|co)\\b.*')
+        && !t.matches('(?si).*\\b[a-z0-9-]+[.][a-z]{2,}/\\S.*');
     }
     // A rate-limited write must set limits/{me}.<field> to now in the same batch and name
     // the document it covers, so one stamp can't carry a batch of writes. The limits rule
@@ -40,7 +46,7 @@ service cloud.firestore {
     // Staff names are reserved so nobody can pose as them.
     function nameOk(name) {
       return roleOf(request.auth.uid) in ['team', 'moderator', 'admin']
-        || !name.lower().matches('(?s).*(nextora|moderator|\\badmin(istrator)?\\b|\\bofficial\\b).*');
+        || !name.lower().matches('(?s).*(n[e3]xt[o0]ra|m[o0]derat[o0]r|\\badmin(istrator)?\\b|\\b(official|staff|support|team)\\b).*');
     }
 
     // ---------- rate limits ----------
@@ -55,10 +61,11 @@ service cloud.firestore {
       allow read: if isUser(uid);
       allow create, update: if isUser(uid)
         && onlyKeys(['lastRequestAt', 'lastMessageAt', 'lastPostAt', 'lastReplyAt', 'lastReportAt', 'lastEventAt',
-                     'lastRequestId', 'lastMessageId', 'lastPostId', 'lastReplyId', 'lastReportId', 'lastEventId'])
+                     'lastRequestId', 'lastMessageId', 'lastPostId', 'lastReplyId', 'lastReportId', 'lastEventId',
+                     'lastTranslationAt', 'lastTranslationId'])
         && (resource == null || request.resource.data.keys().hasAll(resource.data.keys()))
         && stepOk('lastEventAt', 300) && stepOk('lastRequestAt', 30) && stepOk('lastMessageAt', 1) && stepOk('lastPostAt', 60)
-        && stepOk('lastReplyAt', 10) && stepOk('lastReportAt', 10);
+        && stepOk('lastReplyAt', 10) && stepOk('lastReportAt', 10) && stepOk('lastTranslationAt', 30);
     }
 
     // ---------- account ----------
@@ -84,14 +91,19 @@ service cloud.firestore {
           && onlyKeys(['displayName', 'role', 'persona', 'emirate', 'neighbourhood', 'reason',
                        'interests', 'family', 'languages', 'visibility', 'updatedAt'])
           && str(request.resource.data.displayName, 1, 24) && nameOk(request.resource.data.displayName)
+          && safeText(request.resource.data.displayName)
           && request.resource.data.role in ['newcomer', 'volunteer']
           && request.resource.data.persona in ['justArrived', 'family', 'moving', 'belong']
           && request.resource.data.emirate in ['abudhabi', 'dubai', 'sharjah', 'ajman', 'uaq', 'rak', 'fujairah']
-          && str(request.resource.data.neighbourhood, 0, 40)
-          && (!('reason' in request.resource.data) || str(request.resource.data.reason, 0, 40))
-          && listOf(request.resource.data.interests, 12)
+          && str(request.resource.data.neighbourhood, 0, 40) && safeText(request.resource.data.neighbourhood)
+          && (!('reason' in request.resource.data)
+            || (str(request.resource.data.reason, 0, 40) && safeText(request.resource.data.reason)))
+          && listOf(request.resource.data.interests, 12) && request.resource.data.interests.hasOnly(
+            ['food', 'sports', 'faith', 'music', 'outdoors', 'tech', 'parenting', 'career', 'languages', 'arts', 'cooking', 'volunteering'])
           && listOf(request.resource.data.family, 5)
-          && listOf(request.resource.data.languages, 24)
+          && request.resource.data.family.hasOnly(['kids', 'schools', 'elderly', 'pets', 'none'])
+          && listOf(request.resource.data.languages, 24) && str(request.resource.data.languages.join(' '), 0, 120)
+          && safeText(request.resource.data.languages.join(' '))
           && request.resource.data.visibility is map
           && request.resource.data.updatedAt == request.time;
       }
@@ -131,7 +143,7 @@ service cloud.firestore {
       allow get: if isUser(uid) || (verified() && !blockedEitherWay(request.auth.uid, uid));
       // Listing (matching, directory) needs a verified email; blocks are applied on contact.
       allow list: if verified() && request.query.limit <= 200;
-      allow create, update: if isUser(uid)
+      allow create, update: if isUser(uid) && hasAccount(uid)
         && onlyKeys(['displayName', 'role', 'persona', 'isTeam', 'emirate', 'neighbourhood',
                      'interests', 'family', 'languages', 'updatedAt'])
         && request.resource.data.displayName == priv(uid).displayName
@@ -162,6 +174,7 @@ service cloud.firestore {
     }
 
     // ---------- connections, contact reveal, chat ----------
+    function frozen(cid) { return exists(/databases/$(database)/documents/frozenChats/$(cid)); }
     function conn(cid) { return get(/databases/$(database)/documents/connections/$(cid)).data; }
     function isMember(cid) { return signedIn() && request.auth.uid in conn(cid).members; }
     // Someone who has been blocked can't erase anything in that conversation. The earlier block
@@ -210,8 +223,9 @@ service cloud.firestore {
         // A new message bumps the time.
         || (resource.data.status == 'connected' && changedOnly(['updatedAt']) && request.resource.data.updatedAt == request.time)
       );
-      // Account deletion.
-      allow delete: if signedIn() && request.auth.uid in resource.data.members && notBlockedBy(resource.data.members);
+      // Account deletion. A declined request stays, so its sender can't simply send it again.
+      allow delete: if signedIn() && request.auth.uid in resource.data.members && notBlockedBy(resource.data.members)
+        && !frozen(cid) && !(resource.data.status == 'declined' && resource.data.from == request.auth.uid);
 
       // Contact details: your own always; the other person's only when BOTH revealed.
       match /contact/{owner} {
@@ -222,12 +236,12 @@ service cloud.firestore {
         allow create, update: if isUser(owner) && isMember(cid)
           && onlyKeys(['text', 'at']) && str(request.resource.data.text, 1, 200)
           && request.resource.data.at == request.time;
-        allow delete: if isUser(owner) || (isMember(cid) && notBlockedBy(conn(cid).members));
+        allow delete: if isUser(owner) || (isMember(cid) && notBlockedBy(conn(cid).members) && !frozen(cid));
       }
     }
 
     match /chats/{cid}/messages/{mid} {
-      allow read: if verified() && isMember(cid);
+      allow read: if isMod() || (verified() && isMember(cid));
       allow create: if verified() && isMember(cid)
         && conn(cid).status == 'connected'
         && onlyKeys(['from', 'text', 'at'])
@@ -237,12 +251,22 @@ service cloud.firestore {
         && !blockedEitherWay(conn(cid).members[0], conn(cid).members[1])
         && stamped('lastMessageAt', 'lastMessageId', cid + '/' + mid);
       allow update: if false;
-      allow delete: if isMember(cid) && notBlockedBy(conn(cid).members); // account deletion
+      allow delete: if isMember(cid) && notBlockedBy(conn(cid).members) && !frozen(cid); // account deletion
+    }
+
+    // A reported conversation is kept as evidence. Members can't read this, so the other
+    // person isn't told they were reported.
+    match /frozenChats/{cid} {
+      allow read: if isMod();
+      allow create, update: if verified() && isMember(cid)
+        && onlyKeys(['at']) && request.resource.data.at == request.time;
+      allow delete: if false;
     }
 
     // ---------- reports and moderation ----------
     match /reports/{id} {
-      allow create: if verified()
+      // No account needed, so reporting stays open to anyone with a verified email.
+      allow create: if emailVerified()
         && onlyKeys(['reporter', 'targetType', 'target', 'reason', 'note', 'contextId', 'status', 'assignee', 'createdAt', 'slaHours'])
         && request.resource.data.reporter == request.auth.uid
         && request.resource.data.targetType in ['user', 'post', 'reply', 'event']
@@ -269,7 +293,7 @@ service cloud.firestore {
       }
     }
     match /translationReports/{id} {
-      allow create: if signedIn()
+      allow create: if signedIn() && stamped('lastTranslationAt', 'lastTranslationId', id)
         && onlyKeys(['uid', 'screen', 'note', 'lang', 'at'])
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.screen, 1, 120)
@@ -357,7 +381,8 @@ service cloud.firestore {
           && request.resource.data.editedAt == request.time)
         // Author or moderator soft-deletes: a tombstone with empty title and body.
         || ((request.auth.uid == resource.data.authorUid || isMod())
-          && changedOnly(['deleted', 'title', 'body', 'updatedAt'])
+          && changedOnly(['deleted', 'title', 'body', 'displayName', 'updatedAt'])
+          && request.resource.data.get('displayName', '') in [resource.data.get('displayName', ''), '']
           && request.resource.data.deleted == true
           && request.resource.data.title == '' && request.resource.data.body == ''
           && request.resource.data.updatedAt == request.time)
@@ -393,7 +418,8 @@ service cloud.firestore {
               && stamped('lastReplyAt', 'lastReplyId', pid + '/' + rid)));
         allow update: if signedIn()
           && (request.auth.uid == resource.data.authorUid || isMod())
-          && changedOnly(['deleted', 'body'])
+          && changedOnly(['deleted', 'body', 'displayName'])
+          && request.resource.data.get('displayName', '') in [resource.data.get('displayName', ''), '']
           && request.resource.data.deleted == true && request.resource.data.body == '';
         allow delete: if isMod() && resource.data.isSample == true;
       }
@@ -477,6 +503,11 @@ service cloud.firestore {
           && request.resource.data.at == request.time;
         allow delete: if isUser(uid) || (signedIn() && get(/databases/$(database)/documents/events/$(eid)).data.hostUid == request.auth.uid);
       }
+    }
+
+    // Lets people find their own replies to remove them with their account.
+    match /{path=**}/replies/{rid} {
+      allow read: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
 
     // Everything else is closed.

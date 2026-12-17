@@ -11,4 +11,4 @@ export const flags = {
 };
 
 /** Version of the consent texts. Bump it when the wording changes so users are asked again. */
-export const CONSENT_VERSION = '2026-10-31-draft';
+export const CONSENT_VERSION = '2026-12-17-draft';

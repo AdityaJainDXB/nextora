@@ -60,7 +60,10 @@ afterAll(async () => env?.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
   await seed((f) => setDoc(doc(f, 'roles/mod'), { role: 'moderator' }));
-  for (const u of ['alice', 'bob', 'carol', 'mod']) await seed((f) => setDoc(doc(f, `publicProfiles/${u}`), { displayName: u }));
+  for (const u of ['alice', 'bob', 'carol', 'mod']) {
+    await seed((f) => setDoc(doc(f, `users/${u}`), { language: 'en' }));
+    await seed((f) => setDoc(doc(f, `publicProfiles/${u}`), { displayName: u }));
+  }
 });
 
 describe('creating posts', () => {

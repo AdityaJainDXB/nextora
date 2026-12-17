@@ -81,9 +81,12 @@ export function rankMatches(me: Me, pool: Other[], limit = 50): Match[] {
 }
 
 // ---- Message safety ----
-const PHONE = /(?:\+?\d[\s\-().]*){8,}/;
+const PHONE = /(?:\+?\p{Nd}[\s\-().]*){8,}/u;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
-const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|net|org|ae|io|me|ly|link|xyz)\b/i;
+const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|net|org|ae|io|me|ly|link|xyz|gg|app|co)\b|\b[a-z0-9-]+\.[a-z]{2,}\/\S/i;
+/** Same pattern as nameOk() in firestore.rules. */
+const RESERVED = /n[e3]xt[o0]ra|m[o0]derat[o0]r|\badmin(istrator)?\b|\b(official|staff|support|team)\b/;
+export const reservedName = (name: string) => RESERVED.test(name.toLowerCase());
 
 /**
  * Contact details and links are not allowed in intros and messages: contact

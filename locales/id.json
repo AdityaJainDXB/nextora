@@ -33,10 +33,11 @@
     "report": "Laporkan terjemahan yang salah",
     "reviewed": "Ditinjau oleh manusia",
     "reportTitle": "Laporkan terjemahan yang salah",
-    "reportBody": "Beri tahu kami apa yang terlihat salah di layar ini. Catatan Anda tetap di perangkat ini.",
+    "reportBody": "Beri tahu kami apa yang tampak salah di layar ini.",
     "reportPlaceholder": "Apa yang terlihat salah?",
     "reportSubmit": "Simpan laporan",
-    "reportSaved": "Terima kasih. Laporan Anda tersimpan di perangkat ini."
+    "reportSaved": "Terima kasih. Laporan Anda tersimpan di perangkat ini.",
+    "reportSent": "Terima kasih. Laporan Anda sudah dikirim ke tim kami."
   },
   "rtl": {
     "title": "Mulai ulang untuk menerapkan",
@@ -91,7 +92,8 @@
     "needOne": "Pilih setidaknya satu opsi untuk melanjutkan.",
     "needName": "Tambahkan nama tampilan untuk melanjutkan.",
     "reasonTitle": "Mengapa Anda datang ke UEA?",
-    "reasonPrivate": "Hanya Anda yang bisa melihat ini. Tidak pernah ditampilkan ke orang lain."
+    "reasonPrivate": "Hanya Anda yang bisa melihat ini. Tidak pernah ditampilkan ke orang lain.",
+    "nameReserved": "Nama itu dikhususkan untuk tim NEXTORA. Silakan pilih yang lain."
   },
   "emirates": {
     "abudhabi": "Abu Dhabi",
@@ -356,18 +358,22 @@
   "privacy": {
     "title": "Privasi",
     "storedTitle": "Apa yang disimpan",
-    "storedBody": "Profil, progres daftar periksa, kecocokan, obrolan, dan laporan Anda hanya disimpan di perangkat ini. Tidak ada akun dan tidak ada server.",
+    "storedBody": "Akun, profil, progres daftar periksa, kecocokan, obrolan, postingan, dan laporan Anda disimpan secara daring di Google Firebase. Sebagian pengaturan juga disimpan di perangkat ini.",
     "sharedTitle": "Apa yang dibagikan",
-    "sharedBody": "Kecocokan melihat nama tampilan Anda dan kolom yang Anda biarkan terlihat. Kolom tersembunyi tidak pernah ditampilkan atau dipakai untuk pencocokan.",
+    "sharedBody": "Anggota lain dengan email terverifikasi dapat melihat nama tampilan, peran, alasan Anda datang, dan detail yang Anda biarkan terlihat. Detail tersembunyi tidak pernah ditampilkan atau dipakai untuk pencocokan.",
     "contactTitle": "Detail kontak",
     "contactBody": "Nomor telepon, email, atau alamat lengkap tidak ditampilkan ke siapa pun sampai kalian berdua setuju.",
-    "aiTitle": "AI di perangkat ini",
-    "aiBody": "Fitur AI mati kecuali Anda menyalakannya di Pilihan privasi. Saat salah satunya aktif, hanya teks yang Anda pilih yang dikirim, melalui server kami, ke Google Gemini. Tidak pernah nama, kontak, atau riwayat obrolan Anda. Jawaban AI bisa keliru, dan Anda selalu yang memutuskan.",
+    "aiTitle": "Fitur AI",
+    "aiBody": "Fitur AI nonaktif kecuali Anda menyalakannya di Pilihan privasi. Saat aktif, hanya yang Anda pilih untuk dipakai (teks atau rekaman suara) yang dikirim lewat server kami ke Google Gemini. Kami tidak menambahkan nama, detail kontak, atau obrolan lama Anda. Jawaban AI bisa salah, dan keputusan selalu di tangan Anda.",
     "delete": "Hapus data saya",
     "deleteConfirmTitle": "Hapus semua data?",
-    "deleteConfirmBody": "Ini menghapus profil, progres, obrolan, dan laporan Anda dari perangkat ini. Tidak bisa dibatalkan.",
+    "deleteConfirmBody": "Ini menghapus akun, profil, progres, postingan, balasan, dan obrolan Anda secara permanen. Tidak bisa dibatalkan. Sebagian catatan tetap disimpan: laporan dari atau tentang Anda, suara dukungan Anda, percakapan yang dilaporkan atau tempat Anda diblokir, dan permintaan Anda yang ditolak.",
     "deleteConfirm": "Hapus semuanya",
-    "deleted": "Semua data Anda telah dihapus."
+    "deleted": "Semua data Anda telah dihapus.",
+    "modTitle": "Moderator",
+    "modBody": "Moderator kami dapat membaca percakapan Anda, misalnya untuk menindaklanjuti laporan. Percakapan yang dilaporkan disimpan, dan tidak ada pihak yang dapat menghapusnya.",
+    "locationTitle": "Lokasi",
+    "locationBody": "Kami meminta lokasi Anda hanya saat Anda memilih mencari tempat di sekitar. Lokasi diteruskan ke Google Maps untuk menampilkan hasil, dan NEXTORA tidak menyimpannya."
   },
   "build": {
     "title": "Catatan build",
@@ -397,14 +403,14 @@
     "notifications": "Notifikasi",
     "notificationsBody": "Izinkan NEXTORA mengirim notifikasi. Teks notifikasi tidak pernah berisi isi pesan.",
     "aiTitle": "Fitur AI",
-    "aiProvider": "Fitur AI dijalankan oleh Google Gemini di server kami. Hanya teks yang Anda pilih untuk fitur yang dikirim: tidak pernah nama, kontak, atau riwayat obrolan Anda.",
+    "aiProvider": "Fitur AI dijalankan oleh Google Gemini lewat server kami. Hanya yang Anda pilih untuk dipakai pada suatu fitur (teks atau rekaman suara) yang dikirim. Kami tidak menambahkan nama, detail kontak, atau obrolan lama Anda.",
     "aiUnavailable": "Fitur AI belum tersedia",
     "aiTranslate": "Terjemahkan konten",
     "aiTranslateBody": "Terjemahkan postingan dan pesan ke bahasa Anda. Teks asli selalu tetap terlihat.",
     "aiAssist": "Bantuan menulis",
     "aiAssistBody": "Saran seperti judul yang lebih jelas. Tidak ada yang diposting tanpa Anda.",
     "aiAssistant": "Tanya NEXTORA",
-    "aiAssistantBody": "Jawaban hanya dari konten yang sudah diperiksa tim kami, dengan tautan ke sumbernya.",
+    "aiAssistantBody": "Jawaban atas pertanyaan sehari-hari tentang hidup di UEA, ditulis oleh AI. Selalu periksa ke sumber resmi.",
     "version": "Versi teks {{version}}",
     "aiVoice": "Ketik dengan suara",
     "aiVoiceBody": "Rekaman Anda dikirim sekali ke Google Gemini melalui server kami untuk diubah menjadi teks, lalu dibuang. Anda memeriksa dan mengubah kata-katanya sebelum mengirim."
@@ -432,7 +438,8 @@
     "notHelpful": "Tidak membantu",
     "reportError": "Laporkan kesalahan",
     "reported": "Terima kasih. Disimpan untuk ditinjau.",
-    "privacyNote": "Hanya pertanyaan Anda yang dikirim. Tidak pernah nama, kontak, atau obrolan Anda."
+    "privacyNote": "Hanya pertanyaan Anda yang dikirim. Tidak pernah nama, kontak, atau obrolan Anda.",
+    "verifyFirst": "Verifikasi email Anda untuk memakai asisten."
   },
   "age": {
     "title": "Berapa usia Anda?",
@@ -490,7 +497,8 @@
     "providerOff": "Opsi masuk ini belum diaktifkan. Untuk sekarang gunakan email.",
     "unauthorizedDomain": "Masuk belum diizinkan dari alamat web ini. Untuk sekarang gunakan email.",
     "popupClosed": "Jendela masuk ditutup sebelum selesai. Silakan coba lagi.",
-    "differentCredential": "Anda sudah punya akun dengan email ini yang memakai cara masuk lain. Masuklah dengan cara itu."
+    "differentCredential": "Anda sudah punya akun dengan email ini yang memakai cara masuk lain. Masuklah dengan cara itu.",
+    "signInAgain": "Demi keamanan Anda, keluar lalu masuk lagi, kemudian coba ulang."
   },
   "reason": {
     "work": "Kerja",
@@ -510,7 +518,7 @@
     "exported": "File data Anda sudah siap.",
     "delete": "Hapus akun saya",
     "deleteTitle": "Hapus akun Anda?",
-    "deleteBody": "Ini menghapus permanen akun, profil, progres, dan semua yang terkait. Tidak bisa dibatalkan.",
+    "deleteBody": "Ini menghapus akun, profil, progres, postingan, balasan, dan obrolan Anda secara permanen. Tidak bisa dibatalkan. Sebagian catatan tetap disimpan: laporan dari atau tentang Anda, suara dukungan Anda, percakapan yang dilaporkan atau tempat Anda diblokir, dan permintaan Anda yang ditolak.",
     "deleteConfirm": "Hapus akun",
     "passwordToConfirm": "Kata sandi Anda, untuk konfirmasi"
   },
@@ -815,7 +823,12 @@
     "setInReview": "Tandai sedang ditinjau",
     "setActioned": "Tandai ditindaklanjuti",
     "setDismissed": "Abaikan",
-    "done": "Selesai. Disimpan ke log audit."
+    "done": "Selesai. Disimpan ke log audit.",
+    "typeEvent": "Acara",
+    "viewChat": "Lihat obrolan",
+    "noChat": "Tidak ada pesan antara kedua orang ini.",
+    "reporter": "Pelapor",
+    "reported": "Orang yang dilaporkan"
   },
   "explore": {
     "title": "Jelajah emirat",

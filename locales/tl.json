@@ -33,10 +33,11 @@
     "report": "Iulat ang maling salin",
     "reviewed": "Sinuri ng tao",
     "reportTitle": "Iulat ang maling salin",
-    "reportBody": "Sabihin sa amin kung ano ang mukhang mali sa screen na ito. Mananatili ang tala mo sa device na ito.",
+    "reportBody": "Sabihin sa amin kung ano ang mukhang mali sa screen na ito.",
     "reportPlaceholder": "Ano ang mukhang mali?",
     "reportSubmit": "I-save ang ulat",
-    "reportSaved": "Salamat. Naka-save ang ulat mo sa device na ito."
+    "reportSaved": "Salamat. Naka-save ang ulat mo sa device na ito.",
+    "reportSent": "Salamat. Naipadala na sa aming team ang iyong report."
   },
   "rtl": {
     "title": "I-restart para mailapat",
@@ -91,7 +92,8 @@
     "needOne": "Pumili ng kahit isang opsyon para magpatuloy.",
     "needName": "Maglagay ng display name para magpatuloy.",
     "reasonTitle": "Bakit ka pumunta sa UAE?",
-    "reasonPrivate": "Ikaw lang ang makakakita nito. Hindi ito ipinapakita sa iba."
+    "reasonPrivate": "Ikaw lang ang makakakita nito. Hindi ito ipinapakita sa iba.",
+    "nameReserved": "Nakalaan sa NEXTORA team ang pangalang iyan. Pumili ng iba."
   },
   "emirates": {
     "abudhabi": "Abu Dhabi",
@@ -356,18 +358,22 @@
   "privacy": {
     "title": "Privacy",
     "storedTitle": "Ano ang naka-save",
-    "storedBody": "Ang profile, progreso sa checklist, mga match, chat at ulat mo ay naka-save lang sa device na ito. Walang account at walang server.",
+    "storedBody": "Ang iyong account, profile, progreso sa checklist, mga match, chat, post at report ay naka-store online sa Google Firebase. May ilang setting na nasa device na ito rin.",
     "sharedTitle": "Ano ang ibinabahagi",
-    "sharedBody": "Nakikita ng mga match ang display name mo at ang mga field na iniwan mong nakikita. Hindi kailanman ipinapakita o ginagamit sa pagtutugma ang mga nakatago.",
+    "sharedBody": "Makikita ng ibang miyembrong may verified na email ang iyong display name, role, dahilan ng pagpunta mo at ang mga detalyeng iniwan mong nakikita. Hindi kailanman ipinapakita o ginagamit sa matching ang mga nakatagong detalye.",
     "contactTitle": "Contact details",
     "contactBody": "Walang numero ng telepono, email o eksaktong address na ipinapakita kaninuman hangga't hindi kayo parehong pumapayag.",
-    "aiTitle": "AI sa device na ito",
-    "aiBody": "Naka-off ang mga AI feature hangga't hindi mo binubuksan sa Mga pagpipilian sa privacy. Kapag naka-on, ang text lang na pinili mong gamitin dito ang ipinapadala, sa pamamagitan ng aming server, sa Google Gemini. Hindi kailanman ang pangalan, contact details o chat history mo. Maaaring mali ang sagot ng AI, at ikaw palagi ang magpapasya.",
+    "aiTitle": "Mga AI feature",
+    "aiBody": "Naka-off ang mga AI feature maliban kung i-on mo sa Mga pagpipilian sa privacy. Kapag naka-on, ang pinili mo lang na gamitin dito (text o voice recording) ang ipinapadala sa Google Gemini sa pamamagitan ng aming server. Hindi namin idinadagdag ang pangalan, contact details o mga dating chat mo. Puwedeng mali ang sagot ng AI, at ikaw palagi ang magpapasya.",
     "delete": "Burahin ang aking data",
     "deleteConfirmTitle": "Burahin ang lahat ng data?",
-    "deleteConfirmBody": "Buburahin nito ang profile, progreso, chat at ulat mo sa device na ito. Hindi na ito maibabalik.",
+    "deleteConfirmBody": "Permanente nitong buburahin ang iyong account, profile, progreso, mga post, reply at chat. Hindi na ito mababawi. May ilang record na itatabi: mga report mo o tungkol sa iyo, mga upvote mo, mga usapang na-report o kung saan ka na-block, at mga request mong tinanggihan.",
     "deleteConfirm": "Burahin lahat",
-    "deleted": "Nabura na ang lahat ng data mo."
+    "deleted": "Nabura na ang lahat ng data mo.",
+    "modTitle": "Mga moderator",
+    "modBody": "Mababasa ng aming mga moderator ang iyong mga usapan, halimbawa para aksyunan ang isang report. Itinatabi ang na-report na usapan, at hindi ito mabubura ng alinman sa dalawa.",
+    "locationTitle": "Lokasyon",
+    "locationBody": "Hinihingi lang namin ang lokasyon mo kapag pinili mong maghanap ng mga lugar na malapit sa iyo. Ipinapasa ito sa Google Maps para ipakita ang resulta, at hindi ito iniimbak ng NEXTORA."
   },
   "build": {
     "title": "Build notes",
@@ -397,14 +403,14 @@
     "notifications": "Mga notification",
     "notificationsBody": "Payagan ang NEXTORA na magpadala ng notification. Hindi kailanman kasama ang laman ng mensahe.",
     "aiTitle": "Mga AI feature",
-    "aiProvider": "Pinapatakbo ng Google Gemini ang mga AI feature sa aming server. Ang text lang na pinili mong gamitin sa isang feature ang ipinapadala: hindi kailanman ang pangalan, contact details o chat history mo.",
+    "aiProvider": "Pinapatakbo ng Google Gemini sa aming server ang mga AI feature. Ang pinili mo lang na gamitin sa feature (text o voice recording) ang ipinapadala. Hindi namin idinadagdag ang pangalan, contact details o mga dating chat mo.",
     "aiUnavailable": "Hindi pa available ang mga AI feature",
     "aiTranslate": "Isalin ang nilalaman",
     "aiTranslateBody": "Isalin ang mga post at mensahe sa wika mo. Laging makikita ang orihinal.",
     "aiAssist": "Tulong sa pagsulat",
     "aiAssistBody": "Mga mungkahi gaya ng mas malinaw na pamagat. Walang ipo-post nang wala ka.",
     "aiAssistant": "Ask NEXTORA",
-    "aiAssistantBody": "Mga sagot mula lang sa nilalamang sinuri ng aming team, may link sa pinagmulan.",
+    "aiAssistantBody": "Mga sagot sa pang-araw-araw na tanong tungkol sa pamumuhay sa UAE, isinulat ng AI. Laging i-check sa opisyal na source.",
     "version": "Bersyon ng text {{version}}",
     "aiVoice": "Voice typing",
     "aiVoiceBody": "Ipinapadala nang isang beses ang recording mo sa Google Gemini sa pamamagitan ng aming server para gawing text, saka buburahin. Susuriin at ie-edit mo muna ang mga salita bago ipadala."
@@ -432,7 +438,8 @@
     "notHelpful": "Hindi nakatulong",
     "reportError": "Iulat ang mali",
     "reported": "Salamat. Na-save para masuri.",
-    "privacyNote": "Ang tanong mo lang ang ipinapadala. Hindi kailanman ang pangalan, contact o chat mo."
+    "privacyNote": "Ang tanong mo lang ang ipinapadala. Hindi kailanman ang pangalan, contact o chat mo.",
+    "verifyFirst": "I-verify ang email mo para magamit ang assistant."
   },
   "age": {
     "title": "Ilang taon ka na?",
@@ -490,7 +497,8 @@
     "providerOff": "Hindi pa naka-on ang opsyong ito sa pag-sign in. Gamitin muna ang email.",
     "unauthorizedDomain": "Hindi pa pinapayagan ang pag-sign in mula sa web address na ito. Gamitin muna ang email.",
     "popupClosed": "Naisara ang window ng pag-sign in bago matapos. Pakisubukang muli.",
-    "differentCredential": "May account ka na sa email na ito gamit ang ibang paraan ng pag-sign in. Mag-sign in gamit ang paraang iyon."
+    "differentCredential": "May account ka na sa email na ito gamit ang ibang paraan ng pag-sign in. Mag-sign in gamit ang paraang iyon.",
+    "signInAgain": "Para sa seguridad mo, mag-sign out at mag-sign in ulit, saka subukan muli."
   },
   "reason": {
     "work": "Trabaho",
@@ -510,7 +518,7 @@
     "exported": "Handa na ang data file mo.",
     "delete": "Burahin ang account ko",
     "deleteTitle": "Burahin ang account mo?",
-    "deleteBody": "Permanenteng buburahin nito ang account, profile, progreso at lahat ng kaugnay nito. Hindi na ito maibabalik.",
+    "deleteBody": "Permanente nitong buburahin ang iyong account, profile, progreso, mga post, reply at chat. Hindi na ito mababawi. May ilang record na itatabi: mga report mo o tungkol sa iyo, mga upvote mo, mga usapang na-report o kung saan ka na-block, at mga request mong tinanggihan.",
     "deleteConfirm": "Burahin ang account",
     "passwordToConfirm": "Ang password mo, para kumpirmahin"
   },
@@ -815,7 +823,12 @@
     "setInReview": "Markahang sinusuri",
     "setActioned": "Markahang inaksyunan",
     "setDismissed": "Ibasura",
-    "done": "Tapos na. Na-save sa audit log."
+    "done": "Tapos na. Na-save sa audit log.",
+    "typeEvent": "Event",
+    "viewChat": "Tingnan ang chat",
+    "noChat": "Walang mensahe sa pagitan ng dalawang ito.",
+    "reporter": "Nag-report",
+    "reported": "Na-report na tao"
   },
   "explore": {
     "title": "Gabay sa mga Emirate",

@@ -33,10 +33,11 @@
     "report": "报告翻译错误",
     "reviewed": "已由人工审核",
     "reportTitle": "报告翻译错误",
-    "reportBody": "告诉我们这个页面哪里不对。你的反馈只保存在这台设备上。",
+    "reportBody": "请告诉我们此页面哪里看起来有问题。",
     "reportPlaceholder": "哪里不对？",
     "reportSubmit": "保存报告",
-    "reportSaved": "谢谢！你的报告已保存在这台设备上。"
+    "reportSaved": "谢谢！你的报告已保存在这台设备上。",
+    "reportSent": "谢谢。你的反馈已发送给我们的团队。"
   },
   "rtl": {
     "title": "重启以生效",
@@ -91,7 +92,8 @@
     "needOne": "请至少选择一项再继续。",
     "needName": "请添加显示名称再继续。",
     "reasonTitle": "你为什么来阿联酋？",
-    "reasonPrivate": "只有你能看到，绝不会展示给他人。"
+    "reasonPrivate": "只有你能看到，绝不会展示给他人。",
+    "nameReserved": "该名称为 NEXTORA 团队保留，请换一个。"
   },
   "emirates": {
     "abudhabi": "阿布扎比",
@@ -356,18 +358,22 @@
   "privacy": {
     "title": "隐私",
     "storedTitle": "存储了什么",
-    "storedBody": "你的资料、清单进度、匹配、聊天和举报只存储在这台设备上。没有账户，也没有服务器。",
+    "storedBody": "你的账户、个人资料、清单进度、匹配、聊天、帖子和举报都在线保存在 Google Firebase 中。部分设置也保存在本设备上。",
     "sharedTitle": "分享了什么",
-    "sharedBody": "匹配对象能看到你的显示名称和你设为可见的信息。隐藏的信息永远不会显示，也不会用于匹配。",
+    "sharedBody": "邮箱已验证的其他成员可以看到你的显示名称、身份、你来到这里的原因，以及你设为可见的资料。隐藏的资料绝不会显示，也不会用于匹配。",
     "contactTitle": "联系方式",
     "contactBody": "在你们双方同意之前，不会向任何人显示电话号码、邮箱或详细地址。",
-    "aiTitle": "这台设备上的 AI",
-    "aiBody": "除非你在“隐私选项”中开启，AI 功能都是关闭的。开启后，只有你选择使用的文字会经由我们的服务器发送给 Google Gemini。绝不会发送你的姓名、联系方式或聊天记录。AI 的回答可能有误，最终由你决定。",
+    "aiTitle": "AI 功能",
+    "aiBody": "除非你在隐私选项中开启，否则 AI 功能处于关闭状态。开启后，只有你选择用于该功能的内容（文字或语音录音）会经由我们的服务器发送给 Google Gemini。我们不会附加你的姓名、联系方式或过往聊天。AI 的回答可能有误，最终由你决定。",
     "delete": "删除我的数据",
     "deleteConfirmTitle": "删除所有数据？",
-    "deleteConfirmBody": "这会从这台设备上删除你的资料、进度、聊天和举报，且无法撤销。",
+    "deleteConfirmBody": "此操作将永久删除你的账户、个人资料、进度、帖子、回复和聊天，且无法撤销。部分记录会保留：你提交的或针对你的举报、你的赞同票、被举报或你被拉黑的对话，以及你被拒绝的请求。",
     "deleteConfirm": "全部删除",
-    "deleted": "你的所有数据已删除。"
+    "deleted": "你的所有数据已删除。",
+    "modTitle": "版主",
+    "modBody": "我们的版主可以阅读你的对话，例如为了处理举报。被举报的对话会保留，双方都无法删除。",
+    "locationTitle": "位置",
+    "locationBody": "只有当你选择查找附近地点时，我们才会请求你的位置。位置会传给 Google 地图以显示结果，NEXTORA 不会保存。"
   },
   "build": {
     "title": "开发说明",
@@ -397,14 +403,14 @@
     "notifications": "通知",
     "notificationsBody": "允许 NEXTORA 向你发送通知。通知文字绝不包含消息内容。",
     "aiTitle": "AI 功能",
-    "aiProvider": "AI 功能由我们服务器上的 Google Gemini 运行。只会发送你选择使用的文字，绝不发送你的姓名、联系方式或聊天记录。",
+    "aiProvider": "AI 功能由 Google Gemini 通过我们的服务器运行。只发送你选择用于某项功能的内容（文字或语音录音）。我们不会附加你的姓名、联系方式或过往聊天。",
     "aiUnavailable": "AI 功能暂不可用",
     "aiTranslate": "翻译内容",
     "aiTranslateBody": "把帖子和消息翻译成你的语言，原文始终可见。",
     "aiAssist": "写作帮助",
     "aiAssistBody": "提供建议，例如更清晰的标题。未经你同意不会发布任何内容。",
     "aiAssistant": "向 NEXTORA 提问",
-    "aiAssistantBody": "回答仅来自我们团队核实过的内容，并附上来源链接。",
+    "aiAssistantBody": "由 AI 撰写的关于在阿联酋日常生活的问题解答。请务必向官方来源核实。",
     "version": "文本版本 {{version}}",
     "aiVoice": "语音输入",
     "aiVoiceBody": "你的录音会经由我们的服务器发送一次给 Google Gemini 转成文字，然后删除。发送前你可以检查和修改文字。"
@@ -432,7 +438,8 @@
     "notHelpful": "没有帮助",
     "reportError": "报告错误",
     "reported": "谢谢，已保存待审核。",
-    "privacyNote": "只会发送你的问题，绝不发送你的姓名、联系方式或聊天内容。"
+    "privacyNote": "只会发送你的问题，绝不发送你的姓名、联系方式或聊天内容。",
+    "verifyFirst": "请先验证邮箱，才能使用助手。"
   },
   "age": {
     "title": "你多大了？",
@@ -490,7 +497,8 @@
     "providerOff": "此登录方式尚未开启。请暂时使用电子邮箱登录。",
     "unauthorizedDomain": "暂不允许从此网址登录。请暂时使用电子邮箱登录。",
     "popupClosed": "登录窗口在完成前被关闭了。请再试一次。",
-    "differentCredential": "此电子邮箱已通过其他登录方式注册了账户。请使用该方式登录。"
+    "differentCredential": "此电子邮箱已通过其他登录方式注册了账户。请使用该方式登录。",
+    "signInAgain": "为了你的账户安全，请退出后重新登录，然后重试。"
   },
   "reason": {
     "work": "工作",
@@ -510,7 +518,7 @@
     "exported": "你的数据文件已准备好。",
     "delete": "删除我的账户",
     "deleteTitle": "删除你的账户？",
-    "deleteBody": "这会永久删除你的账户、资料、进度及所有相关内容，且无法撤销。",
+    "deleteBody": "此操作将永久删除你的账户、个人资料、进度、帖子、回复和聊天，且无法撤销。部分记录会保留：你提交的或针对你的举报、你的赞同票、被举报或你被拉黑的对话，以及你被拒绝的请求。",
     "deleteConfirm": "删除账户",
     "passwordToConfirm": "输入密码以确认"
   },
@@ -815,7 +823,12 @@
     "setInReview": "标记为审核中",
     "setActioned": "标记为已处理",
     "setDismissed": "驳回",
-    "done": "完成，已保存到审计日志。"
+    "done": "完成，已保存到审计日志。",
+    "typeEvent": "活动",
+    "viewChat": "查看聊天",
+    "noChat": "这两人之间没有消息。",
+    "reporter": "举报人",
+    "reported": "被举报人"
   },
   "explore": {
     "title": "酋长国探索",

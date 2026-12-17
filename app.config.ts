@@ -35,7 +35,8 @@ const WORKER_URL = typeof workerConfig.url === 'string' && workerConfig.url.star
   : null;
 
 const config: ExpoConfig = {
-  name: isProd ? 'NEXTORA' : `NEXTORA (${APP_ENV.toUpperCase()})`,
+  // The public website runs on the development project but shouldn't be labelled as one.
+  name: isProd || process.env.PUBLIC_SITE ? 'NEXTORA' : `NEXTORA (${APP_ENV.toUpperCase()})`,
   slug: 'nextora',
   version: '1.0.0',
   orientation: 'portrait',

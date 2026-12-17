@@ -33,10 +33,11 @@
     "report": "Ripoti tafsiri mbaya",
     "reviewed": "Imekaguliwa na mtu",
     "reportTitle": "Ripoti tafsiri mbaya",
-    "reportBody": "Tuambie kinachoonekana kuwa kibaya kwenye skrini hii. Maelezo yako yanabaki kwenye kifaa hiki.",
+    "reportBody": "Tuambie ni nini kinaonekana kibaya kwenye skrini hii.",
     "reportPlaceholder": "Nini kinaonekana kibaya?",
     "reportSubmit": "Hifadhi ripoti",
-    "reportSaved": "Asante. Ripoti yako imehifadhiwa kwenye kifaa hiki."
+    "reportSaved": "Asante. Ripoti yako imehifadhiwa kwenye kifaa hiki.",
+    "reportSent": "Asante. Ripoti yako imetumwa kwa timu yetu."
   },
   "rtl": {
     "title": "Anzisha upya ili kutumia",
@@ -91,7 +92,8 @@
     "needOne": "Chagua angalau chaguo moja ili kuendelea.",
     "needName": "Ongeza jina la kuonyesha ili kuendelea.",
     "reasonTitle": "Kwa nini ulikuja UAE?",
-    "reasonPrivate": "Ni wewe tu unayeweza kuona hii. Haionyeshwi kwa wengine kamwe."
+    "reasonPrivate": "Ni wewe tu unayeweza kuona hii. Haionyeshwi kwa wengine kamwe.",
+    "nameReserved": "Jina hilo limetengwa kwa timu ya NEXTORA. Tafadhali chagua lingine."
   },
   "emirates": {
     "abudhabi": "Abu Dhabi",
@@ -356,18 +358,22 @@
   "privacy": {
     "title": "Faragha",
     "storedTitle": "Kinachohifadhiwa",
-    "storedBody": "Wasifu wako, maendeleo ya orodha, walinganao, mazungumzo na ripoti vinahifadhiwa kwenye kifaa hiki tu. Hakuna akaunti wala seva.",
+    "storedBody": "Akaunti yako, wasifu, maendeleo ya orodha, ulinganisho, soga, machapisho na ripoti zinahifadhiwa mtandaoni kwenye Google Firebase. Baadhi ya mipangilio pia huhifadhiwa kwenye kifaa hiki.",
     "sharedTitle": "Kinachoshirikiwa",
-    "sharedBody": "Walinganao wanaona jina lako la kuonyesha na sehemu unazoacha zionekane. Sehemu zilizofichwa haziwaonyeshwi wala kutumika kuunganisha kamwe.",
+    "sharedBody": "Wanachama wengine wenye barua pepe iliyothibitishwa wanaweza kuona jina lako la kuonyesha, jukumu lako, kilichokuleta hapa na maelezo uliyoacha yaonekane. Maelezo yaliyofichwa hayaonyeshwi kamwe wala kutumika kulinganisha.",
     "contactTitle": "Mawasiliano",
     "contactBody": "Hakuna namba ya simu, barua pepe wala anwani kamili inayoonyeshwa kwa mtu yeyote hadi nyote mkubaliane.",
-    "aiTitle": "AI kwenye kifaa hiki",
-    "aiBody": "Vipengele vya AI vimezimwa hadi uviwashe katika Chaguo za faragha. Kimoja kikiwashwa, ni maandishi tu unayochagua kutumia nacho ndiyo yanayotumwa, kupitia seva yetu, kwa Google Gemini. Kamwe si jina lako, mawasiliano wala historia ya mazungumzo. Majibu ya AI yanaweza kukosea, na wewe ndiye unaamua daima.",
+    "aiTitle": "Vipengele vya AI",
+    "aiBody": "Vipengele vya AI vimezimwa hadi uviwashe kwenye Chaguo za faragha. Kikiwa kimewashwa, ni kile tu unachochagua kukitumia (maandishi au rekodi ya sauti) kinachotumwa kupitia seva yetu kwa Google Gemini. Hatuongezi jina lako, maelezo ya mawasiliano wala soga za zamani. Majibu ya AI yanaweza kuwa na makosa, na uamuzi ni wako daima.",
     "delete": "Futa data yangu",
     "deleteConfirmTitle": "Futa data yote?",
-    "deleteConfirmBody": "Hii inaondoa wasifu, maendeleo, mazungumzo na ripoti zako kwenye kifaa hiki. Haiwezi kutenduliwa.",
+    "deleteConfirmBody": "Hii inafuta kabisa akaunti yako, wasifu, maendeleo, machapisho, majibu na soga. Haiwezi kutenduliwa. Baadhi ya rekodi hubaki: ripoti ulizotoa au zinazokuhusu, kura zako za kuunga mkono, mazungumzo yaliyoripotiwa au ambayo ulizuiwa, na maombi yako yaliyokataliwa.",
     "deleteConfirm": "Futa kila kitu",
-    "deleted": "Data yako yote imefutwa."
+    "deleted": "Data yako yote imefutwa.",
+    "modTitle": "Wasimamizi",
+    "modBody": "Wasimamizi wetu wanaweza kusoma mazungumzo yako, kwa mfano kushughulikia ripoti. Mazungumzo yaliyoripotiwa huhifadhiwa, na hakuna upande unaoweza kuyafuta.",
+    "locationTitle": "Mahali",
+    "locationBody": "Tunaomba mahali ulipo tu unapochagua kutafuta sehemu zilizo karibu nawe. Hupelekwa kwa Google Maps kuonyesha matokeo, na NEXTORA haipahifadhi."
   },
   "build": {
     "title": "Maelezo ya toleo",
@@ -397,14 +403,14 @@
     "notifications": "Arifa",
     "notificationsBody": "Ruhusu NEXTORA ikutumie arifa. Maandishi ya arifa hayajumuishi kamwe maudhui ya ujumbe.",
     "aiTitle": "Vipengele vya AI",
-    "aiProvider": "Vipengele vya AI vinaendeshwa na Google Gemini kwenye seva yetu. Ni maandishi tu unayochagua kutumia na kipengele ndiyo yanayotumwa: kamwe si jina lako, mawasiliano wala historia ya mazungumzo.",
+    "aiProvider": "Vipengele vya AI vinaendeshwa na Google Gemini kupitia seva yetu. Ni kile tu unachochagua kutumia na kipengele (maandishi au rekodi ya sauti) kinachotumwa. Hatuongezi jina lako, maelezo ya mawasiliano wala soga za zamani.",
     "aiUnavailable": "Vipengele vya AI bado havipatikani",
     "aiTranslate": "Tafsiri maudhui",
     "aiTranslateBody": "Tafsiri machapisho na jumbe kwa lugha yako. Asili inabaki ikionekana daima.",
     "aiAssist": "Msaada wa kuandika",
     "aiAssistBody": "Mapendekezo kama kichwa kilicho wazi zaidi. Hakuna kinachochapishwa bila wewe.",
     "aiAssistant": "Uliza NEXTORA",
-    "aiAssistantBody": "Majibu yanayotoka tu kwenye maudhui yaliyokaguliwa na timu yetu, pamoja na kiungo cha chanzo.",
+    "aiAssistantBody": "Majibu ya maswali ya kila siku kuhusu kuishi UAE, yaliyoandikwa na AI. Hakikisha kila mara kwa chanzo rasmi.",
     "version": "Toleo la maandishi {{version}}",
     "aiVoice": "Kuandika kwa sauti",
     "aiVoiceBody": "Sauti yako iliyorekodiwa inatumwa mara moja kwa Google Gemini kupitia seva yetu ili kugeuzwa kuwa maandishi, kisha inafutwa. Unakagua na kuhariri maneno kabla ya kutuma."
@@ -432,7 +438,8 @@
     "notHelpful": "Haikusaidia",
     "reportError": "Ripoti kosa",
     "reported": "Asante. Imehifadhiwa kwa ukaguzi.",
-    "privacyNote": "Ni swali lako tu linalotumwa. Kamwe si jina lako, mawasiliano wala mazungumzo."
+    "privacyNote": "Ni swali lako tu linalotumwa. Kamwe si jina lako, mawasiliano wala mazungumzo.",
+    "verifyFirst": "Thibitisha barua pepe yako ili utumie msaidizi."
   },
   "age": {
     "title": "Una umri gani?",
@@ -490,7 +497,8 @@
     "providerOff": "Njia hii ya kuingia bado haijawashwa. Tafadhali tumia barua pepe kwa sasa.",
     "unauthorizedDomain": "Kuingia bado hakuruhusiwi kutoka anwani hii ya wavuti. Tafadhali tumia barua pepe kwa sasa.",
     "popupClosed": "Dirisha la kuingia lilifungwa kabla ya kumaliza. Tafadhali jaribu tena.",
-    "differentCredential": "Tayari una akaunti yenye barua pepe hii inayotumia njia nyingine ya kuingia. Ingia kwa njia hiyo badala yake."
+    "differentCredential": "Tayari una akaunti yenye barua pepe hii inayotumia njia nyingine ya kuingia. Ingia kwa njia hiyo badala yake.",
+    "signInAgain": "Kwa usalama wako, toka kisha uingie tena, halafu ujaribu."
   },
   "reason": {
     "work": "Kazi",
@@ -510,7 +518,7 @@
     "exported": "Faili la data yako liko tayari.",
     "delete": "Futa akaunti yangu",
     "deleteTitle": "Futa akaunti yako?",
-    "deleteBody": "Hii inafuta kabisa akaunti yako, wasifu, maendeleo na kila kitu kinachohusiana nayo. Haiwezi kutenduliwa.",
+    "deleteBody": "Hii inafuta kabisa akaunti yako, wasifu, maendeleo, machapisho, majibu na soga. Haiwezi kutenduliwa. Baadhi ya rekodi hubaki: ripoti ulizotoa au zinazokuhusu, kura zako za kuunga mkono, mazungumzo yaliyoripotiwa au ambayo ulizuiwa, na maombi yako yaliyokataliwa.",
     "deleteConfirm": "Futa akaunti",
     "passwordToConfirm": "Nenosiri lako, kuthibitisha"
   },
@@ -815,7 +823,12 @@
     "setInReview": "Weka inakaguliwa",
     "setActioned": "Weka imeshughulikiwa",
     "setDismissed": "Tupilia mbali",
-    "done": "Imekamilika. Imehifadhiwa kwenye kumbukumbu ya ukaguzi."
+    "done": "Imekamilika. Imehifadhiwa kwenye kumbukumbu ya ukaguzi.",
+    "typeEvent": "Tukio",
+    "viewChat": "Tazama soga",
+    "noChat": "Hakuna ujumbe kati ya watu hawa wawili.",
+    "reporter": "Aliyeripoti",
+    "reported": "Aliyeripotiwa"
   },
   "explore": {
     "title": "Gundua emirate",

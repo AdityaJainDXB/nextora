@@ -256,6 +256,7 @@ function AgentReply({ result, lang, onReport }: { result: AskResult; lang: strin
       backendNotConfigured: t('auth.notSetUp'),
       noConsent: t('assistant.noConsent'),
       rateLimited: t('assistant.rateLimited'),
+      notVerified: t('assistant.verifyFirst'),
       error: t('assistant.error'),
     }[result.status];
     return (

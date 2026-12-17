@@ -36,7 +36,10 @@ beforeAll(async () => {
 afterAll(async () => env?.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
-  await seed((f) => setDoc(doc(f, 'publicProfiles/mal'), { displayName: 'Mal' }));
+  await seed(async (f) => {
+    for (const u of ['mal', 'vic', 'host']) await setDoc(doc(f, `users/${u}`), { language: 'en' });
+    await setDoc(doc(f, 'publicProfiles/mal'), { displayName: 'Mal' });
+  });
 });
 
 describe('rate limits', () => {

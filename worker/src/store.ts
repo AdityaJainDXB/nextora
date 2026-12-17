@@ -13,21 +13,21 @@ export function resetMemoryStore(): void {
 }
 
 export async function sget(env: Env, key: string): Promise<string | null> {
-  if (env.RATE) return env.RATE.get(key);
+  // Memory holds what KV refused to store, so it wins when present.
   const e = mem.get(key);
-  if (!e) return null;
-  if (e.exp < Date.now()) {
-    mem.delete(key);
-    return null;
-  }
-  return e.v;
+  if (e && e.exp >= Date.now()) return e.v;
+  mem.delete(key);
+  return env.RATE ? env.RATE.get(key) : null;
 }
 
 export async function sput(env: Env, key: string, v: string, ttlSec: number): Promise<void> {
   if (env.RATE) {
-    // KV write quota exhaustion must not break requests.
-    try { await env.RATE.put(key, v, { expirationTtl: Math.max(60, ttlSec) }); } catch { /* ignore */ }
-    return;
+    try {
+      await env.RATE.put(key, v, { expirationTtl: Math.max(60, ttlSec) });
+      return;
+    } catch {
+      // Out of KV writes for the day. Requests keep working, counted in this isolate instead.
+    }
   }
   mem.set(key, { v, exp: Date.now() + ttlSec * 1000 });
 }

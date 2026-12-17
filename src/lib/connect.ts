@@ -109,6 +109,13 @@ export async function setDecision(uid: string, other: string, decision: Decision
 
 export const pairId = (a: string, b: string) => [a, b].sort().join('_');
 
+/** Moderators only (the rules enforce it): what two people wrote to each other. */
+export async function getConversation(a: string, b: string): Promise<{ from: string; text: string }[]> {
+  const { db } = need();
+  const snap = await getDocs(query(collection(db, 'chats', pairId(a, b), 'messages'), orderBy('at', 'asc')));
+  return snap.docs.map((d) => ({ from: String(d.data().from), text: String(d.data().text) }));
+}
+
 export async function requestConnection(to: string, intro: string) {
   const { db, uid } = need();
   const text = intro.trim();
@@ -164,6 +171,11 @@ export async function reportUser(target: string, reason: string, note: string, c
   const b = writeBatch(db);
   const ref = doc(collection(db, 'reports'));
   b.set(doc(db, 'limits', uid), { lastReportAt: serverTimestamp(), lastReportId: ref.id }, { merge: true });
+  // Reporting a person keeps your conversation with them, so moderators can still read it.
+  const chat = pairId(uid, target);
+  if (targetType === 'user' && (await getDoc(doc(db, 'connections', chat)).catch(() => null))?.exists()) {
+    b.set(doc(db, 'frozenChats', chat), { at: serverTimestamp() });
+  }
   b.set(ref, {
     reporter: uid, targetType, target, reason, note: note.trim().slice(0, 1000), contextId: contextId ?? null,
     status: 'open', assignee: null, createdAt: serverTimestamp(), slaHours: reason === 'childSafety' ? 1 : 24,

@@ -53,7 +53,7 @@ npm run test:worker
 - `src/app/` screens (Expo Router), `src/lib/` app logic, `src/shared/` pure code shared with tests
 - `firestore.rules`, `tests/` rules and unit tests
 - `worker/` Gemini proxy, `scripts/` seed and setup scripts
-- `locales/` 16 languages (`locales/meta.ts` controls release and human review)
+- `locales/` 23 languages (`locales/meta.ts` controls release and human review)
 - `docs/` setup, human tasks, progress, AI errors log, contrast report, audits
 - `archive/functions-v5/` the earlier Cloud Functions version, kept for reference only
 

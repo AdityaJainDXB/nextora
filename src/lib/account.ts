@@ -5,12 +5,12 @@ import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   EmailAuthProvider, GoogleAuthProvider, OAuthProvider, createUserWithEmailAndPassword, getRedirectResult,
-  signInWithPopup, signInWithRedirect, type AuthProvider, deleteUser, isSignInWithEmailLink, reauthenticateWithCredential,
+  signInWithPopup, signInWithRedirect, type AuthProvider, deleteUser, isSignInWithEmailLink, reauthenticateWithCredential, reauthenticateWithPopup,
   reload, sendEmailVerification, sendPasswordResetEmail, sendSignInLinkToEmail, signInWithEmailAndPassword,
   signInWithEmailLink, signOut, type User,
 } from 'firebase/auth';
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference,
+  addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference,
 } from 'firebase/firestore';
 import { fb } from './firebase';
 import { buildPublicProfile } from '../shared/publicProfile';
@@ -46,7 +46,7 @@ export function errorKey(e: unknown): string {
     'auth/expired-action-code': 'linkExpired',
     'nextora/not-configured': 'notConfigured',
     'nextora/not-verified': 'notVerifiedYet',
-    'auth/requires-recent-login': 'wrongCredentials',
+    'auth/requires-recent-login': 'signInAgain',
     'auth/missing-password': 'wrongCredentials',
     'auth/operation-not-allowed': 'providerOff',
     'auth/unauthorized-domain': 'unauthorizedDomain',
@@ -238,25 +238,51 @@ export async function exportMyData(): Promise<void> {
   }
 }
 
+/** Accounts that have a password field to show on the delete screens. */
+export const hasPassword = (u: User | null) => !!u?.providerData.some((p) => p.providerId === 'password');
+
 /**
- * Deletes the account from the device (no server code on the free plan):
- * re-checks the password, deletes my documents, my conversations and their
- * messages, then the sign-in itself.
+ * Proves it's still the same person before anything is removed. A sign-in from the last five minutes
+ * counts; email-link accounts have no password, so for them that is the only way.
+ */
+async function confirmIdentity(u: User, password: string) {
+  const { authTime } = await u.getIdTokenResult();
+  if (Date.now() - Date.parse(authTime) < 5 * 60_000) return;
+  const provider = u.providerData[0]?.providerId;
+  if (provider === 'google.com') await reauthenticateWithPopup(u, new GoogleAuthProvider());
+  else if (provider === 'apple.com') await reauthenticateWithPopup(u, new OAuthProvider('apple.com'));
+  else if (password) await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
+  else throw Object.assign(new Error('sign in again'), { code: 'auth/requires-recent-login' });
+}
+
+/**
+ * Deletes the account from the device (no server code on the free plan): my documents, posts,
+ * replies and conversations, then the sign-in itself. Reports, upvotes and the conversations the
+ * rules keep as evidence stay.
  */
 export async function deleteMyAccount(password: string) {
   const { db, auth } = need();
   const u = auth.currentUser!;
-  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
+  await confirmIdentity(u, password);
   const uid = u.uid;
   const wipe = async (path: string, del: (ref: DocumentReference) => Promise<void> = deleteDoc) => {
     const snap = await getDocs(collection(db, path)).catch(() => null);
     await Promise.all((snap?.docs ?? []).map((d) => del(d.ref)));
   };
-  // The rules keep a conversation from someone the other person blocked.
+  // The rules keep reported, blocked and declined conversations.
   const remove = (ref: DocumentReference) => deleteDoc(ref).catch((e) => {
     if (e.code !== 'permission-denied') throw e;
   });
-  // Conversations: contact docs, every message, then the connection.
+  // Posts and replies stay as empty "deleted" markers so other people's answers still make sense.
+  const posts = await getDocs(query(collection(db, 'forumPosts'), where('authorUid', '==', uid)));
+  await Promise.all(posts.docs.map((p) => updateDoc(p.ref, { deleted: true, title: '', body: '', displayName: '', updatedAt: serverTimestamp() })));
+  const replies = await getDocs(query(collectionGroup(db, 'replies'), where('authorUid', '==', uid)));
+  await Promise.all(replies.docs.map((r) => updateDoc(r.ref, { deleted: true, body: '', displayName: '' })));
+  // My RSVPs, on meetups and on guide events. There is no way to list them by person.
+  const meetups = await getDocs(query(collection(db, 'events'), where('hidden', '==', false), limit(100))).catch(() => null);
+  const guideEvents = await getDocs(collection(db, 'content', 'events', 'items')).catch(() => null);
+  await Promise.all([...(meetups?.docs ?? []), ...(guideEvents?.docs ?? [])].map((e) => deleteDoc(doc(e.ref, 'rsvps', uid))));
+  // Conversations: every message, contact docs, then the connection.
   const conns = await getDocs(query(collection(db, 'connections'), where('members', 'array-contains', uid)));
   for (const c of conns.docs) {
     await wipe(`chats/${c.id}/messages`, remove);
@@ -277,8 +303,15 @@ export async function deleteMyAccount(password: string) {
   await wipe(`users/${uid}/progress`);
   await wipe(`users/${uid}/consentLog`);
   await wipe(`users/${uid}/notifications`);
+  await wipe(`users/${uid}/saves`);
   await wipe(`matchDecisions/${uid}/items`);
   await wipe(`blocks/${uid}/blocked`);
+  // The rate-limit record can't be deleted, so empty the ids it holds (they name who I wrote to).
+  const stamps = await getDoc(doc(db, 'limits', uid));
+  if (stamps.exists()) {
+    const ids = Object.keys(stamps.data()).filter((k) => k.endsWith('Id'));
+    if (ids.length) await updateDoc(stamps.ref, Object.fromEntries(ids.map((k) => [k, ''])));
+  }
   for (const path of [`users/${uid}/private/profile`, `publicProfiles/${uid}`, `users/${uid}`]) {
     await deleteDoc(doc(db, path)).catch(() => {});
   }
@@ -325,7 +358,11 @@ export async function saveLanguage(uid: string, language: string) {
 
 export async function reportTranslation(uid: string, screen: string, note: string, lang: string) {
   const { db } = need();
-  await addDoc(collection(db, 'translationReports'), { uid, screen: screen.slice(0, 120), note: note.slice(0, 1000), lang, at: serverTimestamp() });
+  const ref = doc(collection(db, 'translationReports'));
+  const b = writeBatch(db);
+  b.set(doc(db, 'limits', uid), { lastTranslationAt: serverTimestamp(), lastTranslationId: ref.id }, { merge: true });
+  b.set(ref, { uid, screen: screen.slice(0, 120), note: note.slice(0, 1000), lang, at: serverTimestamp() });
+  await b.commit();
 }
 
 export async function saveSettings(uid: string, patch: Partial<{ matchingOn: boolean; assistantOn: boolean; showSample: boolean }>) {

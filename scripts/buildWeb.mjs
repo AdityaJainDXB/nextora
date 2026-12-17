@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 import { copyFileSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const out = 'dist-web';
-const env = { ...process.env, APP_ENV: 'development' };
+const env = { ...process.env, APP_ENV: 'development', PUBLIC_SITE: '1' };
 delete env.USE_EMULATORS;
 execSync(`npx expo export -p web --output-dir ${out} --clear`, { stdio: 'inherit', env });
 renameSync(join(out, 'assets/node_modules'), join(out, 'assets/vendor'));

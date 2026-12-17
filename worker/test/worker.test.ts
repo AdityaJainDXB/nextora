@@ -14,7 +14,7 @@ const b64u = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 function sign(payload: Record<string, unknown>, opts: { alg?: string } = {}): string {
   const now = Math.floor(Date.now() / 1000);
   const p = { iss: 'https://securetoken.google.com/nextora-dev-68159', aud: 'nextora-dev-68159',
-    sub: 'user1', iat: now - 10, exp: now + 3600, ...payload };
+    sub: 'user1', email_verified: true, iat: now - 10, exp: now + 3600, ...payload };
   if (opts.alg === 'none') return `${b64u(JSON.stringify({ alg: 'none', typ: 'JWT' }))}.${b64u(JSON.stringify(p))}.`;
   const h = b64u(JSON.stringify({ alg: 'RS256', kid: KID, typ: 'JWT' }));
   const body = `${h}.${b64u(JSON.stringify(p))}`;
@@ -118,6 +118,21 @@ describe('auth', () => {
 });
 
 describe('limits', () => {
+  it('401 for an unverified email', async () => {
+    expect((await call('/ask', ask, auth(sign({ email_verified: false })))).status).toBe(401);
+  });
+  it('still limits when KV refuses writes', async () => {
+    const stored = new Map<string, string>();
+    const RATE = {
+      get: async (k: string) => stored.get(k) ?? null,
+      put: async () => { throw new Error('KV write limit'); },
+    } as unknown as KVNamespace;
+    const e = env({ RATE });
+    const codes: number[] = [];
+    for (let i = 0; i < 21; i++) codes.push((await call('/ask', ask, auth(), e)).status);
+    expect(codes.slice(0, 20).every((c) => c === 200)).toBe(true);
+    expect(codes[20]).toBe(429);
+  });
   it('413 on /ask body over 2 KB', async () => {
     expect((await call('/ask', { question: 'x'.repeat(2100), lang: 'en' }, auth())).status).toBe(413);
   });

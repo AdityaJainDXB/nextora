@@ -12,11 +12,14 @@ export async function transcribe(audio: string, mime: string, lang: string): Pro
   const user = fb()?.auth.currentUser;
   if (!url || !user) return { error: 'unavailable' };
   try {
-    const res = await fetch(`${url}/transcribe`, {
+    const send = async (refresh: boolean) => fetch(`${url}/transcribe`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken(refresh)}` },
       body: JSON.stringify({ audio, mime, lang }),
     });
+    let res = await send(false);
+    // A token minted before the email was verified still says unverified.
+    if (res.status === 401) res = await send(true);
     if (res.status === 413) return { error: 'tooLong' };
     if (res.status === 503) return { error: 'unavailable' };
     if (!res.ok) return { error: 'failed' };

@@ -33,10 +33,11 @@
     "report": "Signaler une mauvaise traduction",
     "reviewed": "Relu par une personne",
     "reportTitle": "Signaler une mauvaise traduction",
-    "reportBody": "Dites-nous ce qui semble faux sur cet écran. Votre note reste sur cet appareil.",
+    "reportBody": "Dites-nous ce qui semble incorrect sur cet écran.",
     "reportPlaceholder": "Qu'est-ce qui semble faux ?",
     "reportSubmit": "Enregistrer le signalement",
-    "reportSaved": "Merci. Votre signalement est enregistré sur cet appareil."
+    "reportSaved": "Merci. Votre signalement est enregistré sur cet appareil.",
+    "reportSent": "Merci. Votre signalement a été envoyé à notre équipe."
   },
   "rtl": {
     "title": "Redémarrer pour appliquer",
@@ -91,7 +92,8 @@
     "needOne": "Choisissez au moins une option pour continuer.",
     "needName": "Ajoutez un nom affiché pour continuer.",
     "reasonTitle": "Pourquoi êtes-vous venu aux Émirats ?",
-    "reasonPrivate": "Vous seul pouvez voir ceci. Ce n'est jamais montré aux autres."
+    "reasonPrivate": "Vous seul pouvez voir ceci. Ce n'est jamais montré aux autres.",
+    "nameReserved": "Ce nom est réservé à l’équipe NEXTORA. Veuillez en choisir un autre."
   },
   "emirates": {
     "abudhabi": "Abu Dhabi",
@@ -356,18 +358,22 @@
   "privacy": {
     "title": "Confidentialité",
     "storedTitle": "Ce qui est stocké",
-    "storedBody": "Votre profil, votre progression, vos contacts, discussions et signalements sont stockés uniquement sur cet appareil. Pas de compte, pas de serveur.",
+    "storedBody": "Votre compte, votre profil, votre progression, vos mises en relation, discussions, publications et signalements sont enregistrés en ligne avec Google Firebase. Certains réglages sont aussi conservés sur cet appareil.",
     "sharedTitle": "Ce qui est partagé",
-    "sharedBody": "Vos contacts voient votre nom affiché et les champs que vous laissez visibles. Les champs cachés ne sont jamais montrés ni utilisés pour la mise en relation.",
+    "sharedBody": "Les autres membres dont l’e-mail est vérifié peuvent voir votre nom affiché, votre rôle, ce qui vous a amené ici et les informations que vous laissez visibles. Les informations masquées ne sont jamais affichées ni utilisées pour les mises en relation.",
     "contactTitle": "Coordonnées",
     "contactBody": "Aucun numéro, e-mail ou adresse exacte n'est montré à qui que ce soit tant que vous n'êtes pas tous deux d'accord.",
-    "aiTitle": "L'IA sur cet appareil",
-    "aiBody": "Les fonctions IA sont désactivées sauf si vous les activez dans Choix de confidentialité. Quand l'une est active, seul le texte que vous choisissez est envoyé, via notre serveur, à Google Gemini. Jamais votre nom, vos coordonnées ni votre historique de discussion. Les réponses de l'IA peuvent être fausses, et c'est toujours vous qui décidez.",
+    "aiTitle": "Fonctions d’IA",
+    "aiBody": "Les fonctions d’IA sont désactivées tant que vous ne les activez pas dans vos choix de confidentialité. Quand l’une est active, seul ce que vous choisissez d’y utiliser (texte ou enregistrement vocal) est envoyé à Google Gemini via notre serveur. Nous n’ajoutons ni votre nom, ni vos coordonnées, ni vos anciennes discussions. L’IA peut se tromper, et la décision vous revient toujours.",
     "delete": "Supprimer mes données",
     "deleteConfirmTitle": "Supprimer toutes les données ?",
-    "deleteConfirmBody": "Cela supprime votre profil, votre progression, vos discussions et signalements de cet appareil. C'est irréversible.",
+    "deleteConfirmBody": "Votre compte, votre profil, votre progression, vos publications, réponses et discussions seront supprimés définitivement. Cette action est irréversible. Certaines données sont conservées : les signalements faits par vous ou vous concernant, vos votes positifs, les conversations signalées ou dans lesquelles vous avez été bloqué, et vos demandes refusées.",
     "deleteConfirm": "Tout supprimer",
-    "deleted": "Toutes vos données ont été supprimées."
+    "deleted": "Toutes vos données ont été supprimées.",
+    "modTitle": "Modérateurs",
+    "modBody": "Nos modérateurs peuvent lire vos conversations, par exemple pour traiter un signalement. Une conversation signalée est conservée et aucune des deux personnes ne peut la supprimer.",
+    "locationTitle": "Position",
+    "locationBody": "Nous demandons votre position uniquement quand vous choisissez de chercher des lieux près de vous. Elle est transmise à Google Maps pour afficher les résultats, et NEXTORA ne la conserve pas."
   },
   "build": {
     "title": "Notes de version",
@@ -397,14 +403,14 @@
     "notifications": "Notifications",
     "notificationsBody": "Autoriser NEXTORA à vous envoyer des notifications. Elles n'incluent jamais le contenu des messages.",
     "aiTitle": "Fonctions IA",
-    "aiProvider": "Les fonctions IA sont assurées par Google Gemini sur notre serveur. Seul le texte que vous choisissez est envoyé : jamais votre nom, vos coordonnées ni votre historique de discussion.",
+    "aiProvider": "Les fonctions d’IA sont assurées par Google Gemini via notre serveur. Seul ce que vous choisissez d’utiliser avec une fonction (texte ou enregistrement vocal) est envoyé. Nous n’ajoutons ni votre nom, ni vos coordonnées, ni vos anciennes discussions.",
     "aiUnavailable": "Les fonctions IA ne sont pas encore disponibles",
     "aiTranslate": "Traduire le contenu",
     "aiTranslateBody": "Traduisez publications et messages dans votre langue. L'original reste toujours visible.",
     "aiAssist": "Aide à la rédaction",
     "aiAssistBody": "Des suggestions comme un titre plus clair. Rien n'est publié sans vous.",
     "aiAssistant": "Demander à NEXTORA",
-    "aiAssistantBody": "Des réponses tirées uniquement de contenus vérifiés par notre équipe, avec un lien vers la source.",
+    "aiAssistantBody": "Des réponses aux questions du quotidien sur la vie aux Émirats, rédigées par une IA. Vérifiez toujours auprès de la source officielle.",
     "version": "Version du texte {{version}}",
     "aiVoice": "Saisie vocale",
     "aiVoiceBody": "Votre enregistrement est envoyé une seule fois à Google Gemini via notre serveur pour être transcrit, puis supprimé. Vous relisez et corrigez le texte avant l'envoi."
@@ -432,7 +438,8 @@
     "notHelpful": "Pas utile",
     "reportError": "Signaler une erreur",
     "reported": "Merci. Enregistré pour examen.",
-    "privacyNote": "Seule votre question est envoyée. Jamais votre nom, vos coordonnées ni vos discussions."
+    "privacyNote": "Seule votre question est envoyée. Jamais votre nom, vos coordonnées ni vos discussions.",
+    "verifyFirst": "Vérifiez votre e-mail pour utiliser l’assistant."
   },
   "age": {
     "title": "Quel âge avez-vous ?",
@@ -490,7 +497,8 @@
     "providerOff": "Cette option de connexion n'est pas encore activée. Utilisez votre e-mail pour l'instant.",
     "unauthorizedDomain": "La connexion n'est pas encore autorisée depuis cette adresse web. Utilisez votre e-mail pour l'instant.",
     "popupClosed": "La fenêtre de connexion a été fermée avant la fin. Veuillez réessayer.",
-    "differentCredential": "Vous avez déjà un compte avec cet e-mail via une autre méthode de connexion. Connectez-vous plutôt de cette façon."
+    "differentCredential": "Vous avez déjà un compte avec cet e-mail via une autre méthode de connexion. Connectez-vous plutôt de cette façon.",
+    "signInAgain": "Pour votre sécurité, déconnectez-vous, reconnectez-vous, puis réessayez."
   },
   "reason": {
     "work": "Travail",
@@ -510,7 +518,7 @@
     "exported": "Votre fichier de données est prêt.",
     "delete": "Supprimer mon compte",
     "deleteTitle": "Supprimer votre compte ?",
-    "deleteBody": "Cela supprime définitivement votre compte, votre profil, votre progression et tout ce qui y est lié. C'est irréversible.",
+    "deleteBody": "Votre compte, votre profil, votre progression, vos publications, réponses et discussions seront supprimés définitivement. Cette action est irréversible. Certaines données sont conservées : les signalements faits par vous ou vous concernant, vos votes positifs, les conversations signalées ou dans lesquelles vous avez été bloqué, et vos demandes refusées.",
     "deleteConfirm": "Supprimer le compte",
     "passwordToConfirm": "Votre mot de passe, pour confirmer"
   },
@@ -815,7 +823,12 @@
     "setInReview": "Marquer en cours d'examen",
     "setActioned": "Marquer comme traité",
     "setDismissed": "Rejeter",
-    "done": "C'est fait. Enregistré dans le journal d'audit."
+    "done": "C'est fait. Enregistré dans le journal d'audit.",
+    "typeEvent": "Événement",
+    "viewChat": "Voir la discussion",
+    "noChat": "Aucun message entre ces deux personnes.",
+    "reporter": "Auteur du signalement",
+    "reported": "Personne signalée"
   },
   "explore": {
     "title": "Explorer les émirats",

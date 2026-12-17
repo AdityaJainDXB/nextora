@@ -14,7 +14,7 @@ import { logConsent } from '../lib/account';
 import type { ConsentKey } from '../store/types';
 
 const GENERAL: ConsentKey[] = ['analytics', 'notifications'];
-const AI: ConsentKey[] = ['aiTranslate', 'aiAssist', 'aiAssistant'];
+const AI: ConsentKey[] = ['aiTranslate', 'aiAssist', 'aiAssistant', 'aiVoice'];
 
 /** Privacy choices. Every switch starts off, and every change is logged with the text version. */
 export default function Consent() {

@@ -8,7 +8,7 @@ import { getLang } from '../../locales/meta';
 import { useLang } from '../lib/lang';
 import { useStore } from '../store/AppStore';
 import { useAuth } from '../lib/auth';
-import { reportTranslation } from '../lib/account';
+import { errorKey, reportTranslation } from '../lib/account';
 import { Button, Field, Row, Sheet, T } from './ui';
 
 /** Shown on every non-English screen: AI label, English original toggle, report. */
@@ -21,14 +21,21 @@ export function TranslationBar({ dark }: { dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   if (lang === 'en') return null;
 
   const meta = getLang(lang);
   const reviewed = !!(meta.reviewedBy && meta.reviewedOn);
   const fg = dark ? colors.textOnDark : colors.text;
 
-  const save = () => {
-    if (user) reportTranslation(user.uid, path, note.trim(), lang).catch(() => {});
+  const save = async () => {
+    setErr(null);
+    try {
+      if (user) await reportTranslation(user.uid, path, note.trim(), lang);
+    } catch (e) {
+      setErr(t(`authErr.${errorKey(e)}`));
+      return;
+    }
     update((s) => ({ ...s, reports: [...s.reports, { kind: 'translation', target: path, note: note.trim(), lang, at: Date.now() }] }));
     setSaved(true);
     setNote('');
@@ -62,11 +69,12 @@ export function TranslationBar({ dark }: { dark?: boolean }) {
       <Sheet visible={open} onClose={() => setOpen(false)} title={t('ai.reportTitle')}>
         <View style={{ gap: space.md }}>
           {saved ? (
-            <T accessibilityRole="text">{t('ai.reportSaved')}</T>
+            <T accessibilityRole="text">{t(user ? 'ai.reportSent' : 'ai.reportSaved')}</T>
           ) : (
             <>
               <T color={colors.textMuted}>{t('ai.reportBody')}</T>
               <Field label={t('ai.reportPlaceholder')} value={note} onChangeText={setNote} multiline style={{ minHeight: 88 }} />
+              {err ? <T color={colors.danger}>{err}</T> : null}
               <Button label={t('ai.reportSubmit')} onPress={save} icon="flag-outline" />
             </>
           )}

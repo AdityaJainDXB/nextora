@@ -191,7 +191,7 @@ export async function modDeleteReply(postId: string, replyId: string, note = '')
 
 export type ReportStatus = 'open' | 'inReview' | 'actioned' | 'dismissed';
 export interface Report {
-  id: string; reporter: string; targetType: 'user' | 'post' | 'reply'; target: string; reason: string; note: string;
+  id: string; reporter: string; targetType: 'user' | 'post' | 'reply' | 'event'; target: string; reason: string; note: string;
   contextId: string | null; status: ReportStatus; assignee: string | null; createdAt: Date | null; slaHours: number;
 }
 
