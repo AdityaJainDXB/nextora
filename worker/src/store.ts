@@ -1,10 +1,8 @@
 import type { Env } from './env';
 
 /**
- * Small key/value store. Uses the KV binding `RATE` when bound; otherwise an
- * in-memory Map per isolate. The memory fallback is best-effort only: it is not
- * shared across isolates or regions and resets on eviction. Bind KV in production.
- * KV is eventually consistent, so limits are approximate either way.
+ * Small key/value cache for dead models. Uses the KV binding `RATE` when bound; otherwise an
+ * in-memory Map per isolate, which is not shared across isolates or regions.
  */
 const mem = new Map<string, { v: string; exp: number }>();
 
@@ -34,12 +32,21 @@ export async function sput(env: Env, key: string, v: string, ttlSec: number): Pr
 
 export const RATE_LIMIT = 20;
 
+/** One per user. An object takes requests one at a time, so parallel calls can't read the same count. */
+export class RateLimiter {
+  constructor(private state: DurableObjectState) {}
+
+  async fetch(): Promise<Response> {
+    const hour = Math.floor(Date.now() / 3_600_000);
+    const saved = await this.state.storage.get<{ hour: number; calls: number }>('count');
+    const calls = saved?.hour === hour ? saved.calls : 0;
+    if (calls >= RATE_LIMIT) return new Response(null, { status: 429 });
+    await this.state.storage.put('count', { hour, calls: calls + 1 });
+    return new Response(null);
+  }
+}
+
 /** Returns true if allowed (and counts the call), false if over the hourly limit. */
 export async function takeRate(env: Env, uid: string): Promise<boolean> {
-  const bucket = Math.floor(Date.now() / 3_600_000);
-  const key = `rate:${uid}:${bucket}`;
-  const n = parseInt((await sget(env, key)) ?? '0', 10) || 0;
-  if (n >= RATE_LIMIT) return false;
-  await sput(env, key, String(n + 1), 3600);
-  return true;
+  return (await env.LIMITER.get(env.LIMITER.idFromName(uid)).fetch('https://limiter/')).ok;
 }

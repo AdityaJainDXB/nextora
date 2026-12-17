@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { generateKeyPairSync, createSign, type KeyObject } from 'node:crypto';
 import worker, { type Env } from '../src/index';
 import { JWKS_URL, resetJwksCache } from '../src/auth';
-import { resetMemoryStore } from '../src/store';
+import { RateLimiter, resetMemoryStore } from '../src/store';
 
 const KID = 'test-kid';
 let priv: KeyObject;
@@ -22,6 +22,30 @@ function sign(payload: Record<string, unknown>, opts: { alg?: string } = {}): st
   return `${body}.${b64u(s)}`;
 }
 
+/** Stands in for the Durable Object namespace: one real RateLimiter per name, one request at a time. */
+function makeLimiters() {
+  const objects = new Map<string, () => Promise<Response>>();
+  return {
+    idFromName: (name: string) => name,
+    get(name: string) {
+      if (!objects.has(name)) {
+        const stored = new Map<string, unknown>();
+        const storage = { get: async (k: string) => stored.get(k), put: async (k: string, v: unknown) => { stored.set(k, v); } };
+        const object = new RateLimiter({ storage } as unknown as DurableObjectState);
+        let queue: Promise<unknown> = Promise.resolve();
+        objects.set(name, () => {
+          const next = queue.then(() => object.fetch());
+          queue = next;
+          return next;
+        });
+      }
+      return { fetch: objects.get(name)! };
+    },
+  } as unknown as DurableObjectNamespace;
+}
+let shared: DurableObjectNamespace;
+const limiters = () => shared;
+
 function env(over: Partial<Env> = {}): Env {
   return {
     FIREBASE_PROJECT_IDS: 'nextora-dev-68159,nextora-prod',
@@ -30,6 +54,7 @@ function env(over: Partial<Env> = {}): Env {
     GEMINI_AUDIO_MODELS: 'audio-a,audio-b',
     EMULATOR_MODE: 'false',
     GEMINI_API_KEY: SECRET,
+    LIMITER: limiters(),
     ...over,
   };
 }
@@ -57,6 +82,7 @@ let logs: string[];
 beforeEach(() => {
   resetJwksCache();
   resetMemoryStore();
+  shared = makeLimiters();
   gemini = () => okGem();
   logs = [];
   vi.spyOn(console, 'log').mockImplementation((...a) => { logs.push(a.join(' ')); });
@@ -121,17 +147,10 @@ describe('limits', () => {
   it('401 for an unverified email', async () => {
     expect((await call('/ask', ask, auth(sign({ email_verified: false })))).status).toBe(401);
   });
-  it('still limits when KV refuses writes', async () => {
-    const stored = new Map<string, string>();
-    const RATE = {
-      get: async (k: string) => stored.get(k) ?? null,
-      put: async () => { throw new Error('KV write limit'); },
-    } as unknown as KVNamespace;
-    const e = env({ RATE });
-    const codes: number[] = [];
-    for (let i = 0; i < 21; i++) codes.push((await call('/ask', ask, auth(), e)).status);
-    expect(codes.slice(0, 20).every((c) => c === 200)).toBe(true);
-    expect(codes[20]).toBe(429);
+  it('lets exactly 20 of 40 parallel calls through', async () => {
+    const codes = await Promise.all(Array.from({ length: 40 }, () => call('/ask', ask, auth()).then((r) => r.status)));
+    expect(codes.filter((c) => c === 200)).toHaveLength(20);
+    expect(codes.filter((c) => c === 429)).toHaveLength(20);
   });
   it('413 on /ask body over 2 KB', async () => {
     expect((await call('/ask', { question: 'x'.repeat(2100), lang: 'en' }, auth())).status).toBe(413);

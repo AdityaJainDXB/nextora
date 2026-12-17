@@ -6,6 +6,7 @@ export interface Env {
   EMULATOR_MODE?: string;
   GEMINI_API_KEY: string;
   RATE?: KVNamespace;
+  LIMITER: DurableObjectNamespace;
 }
 
 export const list = (s: string | undefined): string[] =>

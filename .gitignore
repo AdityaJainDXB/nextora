@@ -75,3 +75,6 @@ config/vercel-project.json
 
 # Agent scratch worktrees
 .claude/worktrees/
+
+# Local Worker runs
+.wrangler/

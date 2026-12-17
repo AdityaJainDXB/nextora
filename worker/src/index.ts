@@ -1,6 +1,8 @@
 import { list, type Env } from './env';
 import { verifyIdToken } from './auth';
 import { takeRate } from './store';
+
+export { RateLimiter } from './store';
 import { generate, type GenRequest } from './gemini';
 import { askSystem, translateSystem, transcribeSystem } from './prompts';
 

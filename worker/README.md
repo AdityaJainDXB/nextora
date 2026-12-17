@@ -26,18 +26,17 @@ The `X-Model` response header names the model that answered.
 ## Deploy
 ```sh
 cd worker && npm i                 # local dev deps (vitest, typescript)
-npx wrangler kv namespace create RATE  # optional but recommended; paste the id into wrangler.toml
+npx wrangler kv namespace create RATE  # optional dead-model cache; paste the id into wrangler.toml
 cd .. && node scripts/worker/setup.mjs # login, hidden key prompt, choose models, deploy, write config/worker.json
 node scripts/worker/check.mjs          # NEXTORA_TEST_ID_TOKEN=... for the authed check
 ```
 Set `ALLOWED_ORIGINS` in `wrangler.toml` to your real web origins before deploying. Model names are never hardcoded in `src/`; `setup.mjs` fills `GEMINI_MODELS` and `GEMINI_AUDIO_MODELS` from `models.list`.
 
-Without the `RATE` KV binding the Worker uses per-isolate memory. That works, but the limits are best effort only (not shared across isolates).
+The hourly limit is counted by the `RateLimiter` Durable Object, one per user, so parallel requests can't get past it. Without the `RATE` KV binding only the dead-model cache is per isolate.
 
 ## Free plan notes
 - Workers Free: 100k requests/day, 10 ms CPU per request. Waiting on Gemini is I/O, so it does not count as CPU time.
-- KV Free: 100k reads and 1k writes per day. Each successful request writes once to the rate counter, so about 1k AI calls/day fit before KV writes run out (after that, the limit is counted in each isolate's memory, so it is only best effort). Check this if usage grows.
-- KV is eventually consistent and has no atomic increment, so parallel requests can get past the limit. An exact limit needs a Durable Object.
+- Durable Objects Free: 100k requests per day, one per AI call. KV is only used to remember models that returned 404.
 
 ## Tests
 `cd worker && npm test` (vitest, mocked fetch, RSA keys generated in the test). `npx tsc --noEmit -p worker` for types.
