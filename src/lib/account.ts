@@ -10,7 +10,7 @@ import {
   signInWithEmailLink, signOut, type User,
 } from 'firebase/auth';
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference,
 } from 'firebase/firestore';
 import { fb } from './firebase';
 import { buildPublicProfile } from '../shared/publicProfile';
@@ -54,6 +54,7 @@ export function errorKey(e: unknown): string {
     'auth/cancelled-popup-request': 'popupClosed',
     'auth/user-cancelled': 'popupClosed',
     'auth/account-exists-with-different-credential': 'differentCredential',
+    'permission-denied': 'notAllowed',
   };
   return map[code] ?? 'generic';
 }
@@ -247,21 +248,25 @@ export async function deleteMyAccount(password: string) {
   const u = auth.currentUser!;
   await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
   const uid = u.uid;
-  const wipe = async (path: string) => {
+  const wipe = async (path: string, del: (ref: DocumentReference) => Promise<void> = deleteDoc) => {
     const snap = await getDocs(collection(db, path)).catch(() => null);
-    await Promise.all((snap?.docs ?? []).map((d) => deleteDoc(d.ref)));
+    await Promise.all((snap?.docs ?? []).map((d) => del(d.ref)));
   };
+  // The rules keep a conversation from someone the other person blocked.
+  const remove = (ref: DocumentReference) => deleteDoc(ref).catch((e) => {
+    if (e.code !== 'permission-denied') throw e;
+  });
   // Conversations: contact docs, every message, then the connection.
   const conns = await getDocs(query(collection(db, 'connections'), where('members', 'array-contains', uid)));
   for (const c of conns.docs) {
-    await wipe(`chats/${c.id}/messages`);
+    await wipe(`chats/${c.id}/messages`, remove);
     // Listing this collection can be denied after a conversation is blocked:
     // members may delete contact docs, but can read the other person's doc only
     // while both have agreed and the connection is still connected. The parent
     // record gives us both document IDs, so delete those known paths directly.
     const members = (c.data().members as string[] | undefined) ?? [];
-    await Promise.all(members.map((member) => deleteDoc(doc(db, 'connections', c.id, 'contact', member)).catch(() => {})));
-    await deleteDoc(c.ref);
+    await Promise.all(members.map((member) => remove(doc(db, 'connections', c.id, 'contact', member))));
+    await remove(c.ref);
   }
   // Meetups I host (their RSVP docs first).
   const hosted = await getDocs(query(collection(db, 'events'), where('hostUid', '==', uid), limit(100))).catch(() => null);
@@ -274,7 +279,7 @@ export async function deleteMyAccount(password: string) {
   await wipe(`users/${uid}/notifications`);
   await wipe(`matchDecisions/${uid}/items`);
   await wipe(`blocks/${uid}/blocked`);
-  for (const path of [`users/${uid}/private/profile`, `publicProfiles/${uid}`, `limits/${uid}`, `users/${uid}`]) {
+  for (const path of [`users/${uid}/private/profile`, `publicProfiles/${uid}`, `users/${uid}`]) {
     await deleteDoc(doc(db, path)).catch(() => {});
   }
   await deleteUser(u);

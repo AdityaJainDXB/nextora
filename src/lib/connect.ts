@@ -118,7 +118,7 @@ export async function requestConnection(to: string, intro: string) {
   const id = members.join('_');
   if ((await getDoc(doc(db, 'connections', id)).catch(() => null))?.exists()) throw fail('exists');
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastRequestAt: serverTimestamp() }, { merge: true });
+  b.set(doc(db, 'limits', uid), { lastRequestAt: serverTimestamp(), lastRequestId: id }, { merge: true });
   b.set(doc(db, 'connections', id), {
     members, from: uid, to, status: 'pending', intro: text, reveal: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
   });
@@ -139,8 +139,9 @@ export async function sendMessage(id: string, text: string) {
   checkText(body);
   tooSoon('lastMessageAt', 1);
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastMessageAt: serverTimestamp() }, { merge: true });
-  b.set(doc(collection(db, 'chats', id, 'messages')), { from: uid, text: body, at: serverTimestamp() });
+  const msg = doc(collection(db, 'chats', id, 'messages'));
+  b.set(doc(db, 'limits', uid), { lastMessageAt: serverTimestamp(), lastMessageId: `${id}/${msg.id}` }, { merge: true });
+  b.set(msg, { from: uid, text: body, at: serverTimestamp() });
   b.update(doc(db, 'connections', id), { updatedAt: serverTimestamp() });
   await b.commit();
   stamp('lastMessageAt');
@@ -161,8 +162,9 @@ export async function reportUser(target: string, reason: string, note: string, c
   const { db, uid } = need();
   tooSoon('lastReportAt', 10);
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastReportAt: serverTimestamp() }, { merge: true });
-  b.set(doc(collection(db, 'reports')), {
+  const ref = doc(collection(db, 'reports'));
+  b.set(doc(db, 'limits', uid), { lastReportAt: serverTimestamp(), lastReportId: ref.id }, { merge: true });
+  b.set(ref, {
     reporter: uid, targetType, target, reason, note: note.trim().slice(0, 1000), contextId: contextId ?? null,
     status: 'open', assignee: null, createdAt: serverTimestamp(), slaHours: reason === 'childSafety' ? 1 : 24,
   });

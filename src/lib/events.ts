@@ -62,7 +62,7 @@ export async function hostEvent(e: EventInput, hostName: string): Promise<string
   if (err) throw fail(err);
   const ref = doc(collection(db, 'events'));
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastEventAt: serverTimestamp() }, { merge: true });
+  b.set(doc(db, 'limits', uid), { lastEventAt: serverTimestamp(), lastEventId: ref.id }, { merge: true });
   b.set(ref, {
     hostUid: uid, hostName, ...fields(e), status: 'scheduled', hidden: false, isSample: false,
     createdAt: serverTimestamp(), updatedAt: serverTimestamp(),

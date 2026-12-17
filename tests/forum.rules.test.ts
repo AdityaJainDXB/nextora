@@ -23,23 +23,23 @@ const as = (uid: string, verified = true) => env.authenticatedContext(uid, { ema
 const seed = (fn: (f: Firestore) => Promise<unknown>) => env.withSecurityRulesDisabled(async (c) => { await fn(c.firestore()); });
 
 const post = (uid: string, over: Record<string, unknown> = {}) => ({
-  authorUid: uid, displayName: 'Alice', topic: 'housing', emirate: 'dubai', language: 'en',
+  authorUid: uid, displayName: uid, topic: 'housing', emirate: 'dubai', language: 'en',
   title: 'Where to start looking?', body: 'Any tips for a first flat?', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
   hidden: false, deleted: false, isSample: false, upvotes: 0, ...over,
 });
 const reply = (uid: string, over: Record<string, unknown> = {}) => ({
-  authorUid: uid, displayName: 'Bob', body: 'Ask neighbours first.', createdAt: serverTimestamp(), deleted: false, isSample: false, ...over,
+  authorUid: uid, displayName: uid, body: 'Ask neighbours first.', createdAt: serverTimestamp(), deleted: false, isSample: false, ...over,
 });
-function stamped(f: Firestore, uid: string, field: string, write: (b: ReturnType<typeof writeBatch>) => void) {
+function stamped(f: Firestore, uid: string, field: string, id: string, write: (b: ReturnType<typeof writeBatch>) => void) {
   const b = writeBatch(f);
-  b.set(doc(f, `limits/${uid}`), { [field]: serverTimestamp() }, { merge: true });
+  b.set(doc(f, `limits/${uid}`), { [field]: serverTimestamp(), [field.replace(/At$/, 'Id')]: id }, { merge: true });
   write(b);
   return b.commit();
 }
 const createPost = (f: Firestore, uid: string, id: string, over: Record<string, unknown> = {}) =>
-  stamped(f, uid, 'lastPostAt', (b) => b.set(doc(f, `forumPosts/${id}`), post(uid, over)));
+  stamped(f, uid, 'lastPostAt', id, (b) => b.set(doc(f, `forumPosts/${id}`), post(uid, over)));
 const createReply = (f: Firestore, uid: string, pid: string, rid: string, over: Record<string, unknown> = {}) =>
-  stamped(f, uid, 'lastReplyAt', (b) => b.set(doc(f, `forumPosts/${pid}/replies/${rid}`), reply(uid, over)));
+  stamped(f, uid, 'lastReplyAt', `${pid}/${rid}`, (b) => b.set(doc(f, `forumPosts/${pid}/replies/${rid}`), reply(uid, over)));
 function vote(f: Firestore, uid: string, pid: string, delta: number, withDoc = true) {
   const b = writeBatch(f);
   if (withDoc) {
@@ -60,6 +60,7 @@ afterAll(async () => env?.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
   await seed((f) => setDoc(doc(f, 'roles/mod'), { role: 'moderator' }));
+  for (const u of ['alice', 'bob', 'carol', 'mod']) await seed((f) => setDoc(doc(f, `publicProfiles/${u}`), { displayName: u }));
 });
 
 describe('creating posts', () => {

@@ -30,10 +30,17 @@ service cloud.firestore {
         && !t.matches('(?s).*[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}.*')
         && !t.matches('(?si).*(https?://|www[.]).*');
     }
-    // A rate-limited write must set limits/{me}.<field> to now in the same batch;
-    // the limits rule enforces the minimum interval.
-    function stamped(field) {
-      return getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data[field] == request.time;
+    // A rate-limited write must set limits/{me}.<field> to now in the same batch and name
+    // the document it covers, so one stamp can't carry a batch of writes. The limits rule
+    // enforces the minimum interval.
+    function stamped(field, idField, id) {
+      return getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data[field] == request.time
+        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data[idField] == id;
+    }
+    // Staff names are reserved so nobody can pose as them.
+    function nameOk(name) {
+      return roleOf(request.auth.uid) in ['team', 'moderator', 'admin']
+        || !name.lower().matches('(?s).*(nextora|moderator|\\badmin(istrator)?\\b|\\bofficial\\b).*');
     }
 
     // ---------- rate limits ----------
@@ -44,10 +51,12 @@ service cloud.firestore {
             && (resource == null || !(f in resource.data) || resource.data[f] < request.time - duration.value(secs, 's')));
     }
     match /limits/{uid} {
-      allow read, delete: if isUser(uid);
+      // No delete, and no dropping a field: either would reset a timer.
+      allow read: if isUser(uid);
       allow create, update: if isUser(uid)
         && onlyKeys(['lastRequestAt', 'lastMessageAt', 'lastPostAt', 'lastReplyAt', 'lastReportAt', 'lastEventAt',
                      'lastRequestId', 'lastMessageId', 'lastPostId', 'lastReplyId', 'lastReportId', 'lastEventId'])
+        && (resource == null || request.resource.data.keys().hasAll(resource.data.keys()))
         && stepOk('lastEventAt', 300) && stepOk('lastRequestAt', 30) && stepOk('lastMessageAt', 1) && stepOk('lastPostAt', 60)
         && stepOk('lastReplyAt', 10) && stepOk('lastReportAt', 10);
     }
@@ -74,7 +83,7 @@ service cloud.firestore {
         allow create, update: if isUser(uid)
           && onlyKeys(['displayName', 'role', 'persona', 'emirate', 'neighbourhood', 'reason',
                        'interests', 'family', 'languages', 'visibility', 'updatedAt'])
-          && str(request.resource.data.displayName, 1, 24)
+          && str(request.resource.data.displayName, 1, 24) && nameOk(request.resource.data.displayName)
           && request.resource.data.role in ['newcomer', 'volunteer']
           && request.resource.data.persona in ['justArrived', 'family', 'moving', 'belong']
           && request.resource.data.emirate in ['abudhabi', 'dubai', 'sharjah', 'ajman', 'uaq', 'rak', 'fujairah']
@@ -155,6 +164,14 @@ service cloud.firestore {
     // ---------- connections, contact reveal, chat ----------
     function conn(cid) { return get(/databases/$(database)/documents/connections/$(cid)).data; }
     function isMember(cid) { return signedIn() && request.auth.uid in conn(cid).members; }
+    // Someone who has been blocked can't erase anything in that conversation. The earlier block
+    // decides, so blocking back doesn't take that right from the person who blocked first.
+    function notBlockedBy(members) {
+      let other = members[0] == request.auth.uid ? members[1] : members[0];
+      let theirs = /databases/$(database)/documents/blocks/$(other)/blocked/$(request.auth.uid);
+      let mine = /databases/$(database)/documents/blocks/$(request.auth.uid)/blocked/$(other);
+      return !exists(theirs) || (exists(mine) && get(mine).data.at < get(theirs).data.at);
+    }
 
     match /connections/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
@@ -175,7 +192,7 @@ service cloud.firestore {
         && request.resource.data.reveal == {}
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && stamped('lastRequestAt');
+        && stamped('lastRequestAt', 'lastRequestId', cid);
       allow update: if signedIn() && request.auth.uid in resource.data.members && (
         // The recipient accepts or declines.
         (request.auth.uid == resource.data.to && resource.data.status == 'pending'
@@ -193,7 +210,8 @@ service cloud.firestore {
         // A new message bumps the time.
         || (resource.data.status == 'connected' && changedOnly(['updatedAt']) && request.resource.data.updatedAt == request.time)
       );
-      allow delete: if signedIn() && request.auth.uid in resource.data.members; // account deletion
+      // Account deletion.
+      allow delete: if signedIn() && request.auth.uid in resource.data.members && notBlockedBy(resource.data.members);
 
       // Contact details: your own always; the other person's only when BOTH revealed.
       match /contact/{owner} {
@@ -204,7 +222,7 @@ service cloud.firestore {
         allow create, update: if isUser(owner) && isMember(cid)
           && onlyKeys(['text', 'at']) && str(request.resource.data.text, 1, 200)
           && request.resource.data.at == request.time;
-        allow delete: if isUser(owner) || isMember(cid);
+        allow delete: if isUser(owner) || (isMember(cid) && notBlockedBy(conn(cid).members));
       }
     }
 
@@ -217,9 +235,9 @@ service cloud.firestore {
         && str(request.resource.data.text, 1, 1000) && safeText(request.resource.data.text)
         && request.resource.data.at == request.time
         && !blockedEitherWay(conn(cid).members[0], conn(cid).members[1])
-        && stamped('lastMessageAt');
+        && stamped('lastMessageAt', 'lastMessageId', cid + '/' + mid);
       allow update: if false;
-      allow delete: if isMember(cid); // account deletion
+      allow delete: if isMember(cid) && notBlockedBy(conn(cid).members); // account deletion
     }
 
     // ---------- reports and moderation ----------
@@ -237,7 +255,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         // Response window: 1 hour for child safety, 24 hours otherwise (due = createdAt + slaHours).
         && request.resource.data.slaHours == (request.resource.data.reason == 'childSafety' ? 1 : 24)
-        && stamped('lastReportAt');
+        && stamped('lastReportAt', 'lastReportId', id);
       allow read: if isMod();
       allow update: if isMod() && changedOnly(['status', 'assignee'])
         && request.resource.data.status in ['open', 'inReview', 'actioned', 'dismissed'];
@@ -322,8 +340,11 @@ service cloud.firestore {
         && request.resource.data.deleted == false
         && request.resource.data.upvotes == 0
         && sampleOk(request.resource.data)
-        // Moderators seeding sample content skip the 60 s stamp; everyone else needs it.
-        && (request.resource.data.isSample == true || stamped('lastPostAt'));
+        // Moderators seeding sample content choose the name and skip the 60 s stamp; everyone else
+        // posts under their profile name.
+        && (request.resource.data.isSample == true
+          || (request.resource.data.displayName == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.displayName
+            && stamped('lastPostAt', 'lastPostId', pid)));
       allow update: if signedIn() && (
         // Author edits title/body within 15 minutes of posting.
         (request.auth.uid == resource.data.authorUid && verified()
@@ -355,7 +376,8 @@ service cloud.firestore {
       allow delete: if isMod() && resource.data.isSample == true;
 
       match /replies/{rid} {
-        allow read: if signedIn();
+        allow read: if signedIn() && (isMod() || get(forumPost(pid)).data.hidden == false
+          || get(forumPost(pid)).data.authorUid == request.auth.uid);
         allow create: if verified()
           && onlyKeys(['authorUid', 'displayName', 'body', 'createdAt', 'deleted', 'isSample'])
           && request.resource.data.authorUid == request.auth.uid
@@ -364,9 +386,11 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && request.resource.data.deleted == false
           && exists(forumPost(pid))
-          && get(forumPost(pid)).data.deleted == false
+          && get(forumPost(pid)).data.deleted == false && get(forumPost(pid)).data.hidden == false
           && sampleOk(request.resource.data)
-          && (request.resource.data.isSample == true || stamped('lastReplyAt'));
+          && (request.resource.data.isSample == true
+            || (request.resource.data.displayName == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.displayName
+              && stamped('lastReplyAt', 'lastReplyId', pid + '/' + rid)));
         allow update: if signedIn()
           && (request.auth.uid == resource.data.authorUid || isMod())
           && changedOnly(['deleted', 'body'])
@@ -413,7 +437,8 @@ service cloud.firestore {
     match /events/{eid} {
       allow get: if verified()
         && (resource.data.hidden == false || resource.data.hostUid == request.auth.uid || isMod());
-      allow list: if verified() && request.query.limit <= 100;
+      allow list: if verified() && request.query.limit <= 100
+        && (resource.data.hidden == false || resource.data.hostUid == request.auth.uid || isMod());
       allow create: if verified() && (isGuide() || isMod())
         && onlyKeys(['hostUid', 'hostName', 'title', 'body', 'place', 'emirate', 'language', 'startsAt', 'endsAt',
                      'capacity', 'status', 'hidden', 'isSample', 'createdAt', 'updatedAt'])
@@ -426,7 +451,7 @@ service cloud.firestore {
         && (request.resource.data.isSample == false || isMod())
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && (isMod() || stamped('lastEventAt'));
+        && (isMod() || stamped('lastEventAt', 'lastEventId', eid));
       allow update: if verified() && (
         // The host edits or cancels (never un-cancels, never moves the host).
         (resource.data.hostUid == request.auth.uid

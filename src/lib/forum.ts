@@ -99,7 +99,7 @@ export async function createPost(input: { displayName: string; topic: Topic; emi
   tooSoon('lastPostAt', 60);
   const ref = doc(collection(db, 'forumPosts'));
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastPostAt: serverTimestamp() }, { merge: true });
+  b.set(doc(db, 'limits', uid), { lastPostAt: serverTimestamp(), lastPostId: ref.id }, { merge: true });
   b.set(ref, {
     authorUid: uid, displayName: (input.displayName.trim() || '…').slice(0, 40), topic: input.topic, emirate: input.emirate,
     language: input.language.slice(0, 3), title, body, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
@@ -135,8 +135,9 @@ export async function addReply(postId: string, displayName: string, text: string
   checkText(body);
   tooSoon('lastReplyAt', 10);
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastReplyAt: serverTimestamp() }, { merge: true });
-  b.set(doc(collection(db, 'forumPosts', postId, 'replies')), {
+  const ref = doc(collection(db, 'forumPosts', postId, 'replies'));
+  b.set(doc(db, 'limits', uid), { lastReplyAt: serverTimestamp(), lastReplyId: `${postId}/${ref.id}` }, { merge: true });
+  b.set(ref, {
     authorUid: uid, displayName: (displayName.trim() || '…').slice(0, 40), body, createdAt: serverTimestamp(), deleted: false, isSample: false,
   });
   await b.commit();

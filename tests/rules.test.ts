@@ -29,9 +29,9 @@ function saveProfile(f: Firestore, uid: string, p = priv, pub: Record<string, un
   return b.commit();
 }
 /** A rate-limited write batched with its limits stamp, as the app does. */
-function stampedWrite(f: Firestore, uid: string, field: string, write: (b: ReturnType<typeof writeBatch>) => void) {
+function stampedWrite(f: Firestore, uid: string, field: string, id: string, write: (b: ReturnType<typeof writeBatch>) => void) {
   const b = writeBatch(f);
-  b.set(doc(f, `limits/${uid}`), { [field]: serverTimestamp() }, { merge: true });
+  b.set(doc(f, `limits/${uid}`), { [field]: serverTimestamp(), [field.replace(/At$/, 'Id')]: id }, { merge: true });
   write(b);
   return b.commit();
 }
@@ -108,14 +108,14 @@ describe('connection requests', () => {
   const req = (from: string, to: string, intro = 'Hi! I just arrived and would love tips.') => {
     const members = [from, to].sort();
     const f = as(from);
-    return stampedWrite(f, from, 'lastRequestAt', (b) => b.set(doc(f, `connections/${members.join('_')}`), {
+    return stampedWrite(f, from, 'lastRequestAt', members.join('_'), (b) => b.set(doc(f, `connections/${members.join('_')}`), {
       members, from, to, status: 'pending', intro, reveal: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     }));
   };
   it('a verified user can request', async () => { await assertSucceeds(req('alice', 'bob')); });
   it('unverified users cannot', async () => {
     const f = as('alice', { email_verified: false });
-    await assertFails(stampedWrite(f, 'alice', 'lastRequestAt', (b) => b.set(doc(f, 'connections/alice_bob'), {
+    await assertFails(stampedWrite(f, 'alice', 'lastRequestAt', 'alice_bob', (b) => b.set(doc(f, 'connections/alice_bob'), {
       members: ['alice', 'bob'], from: 'alice', to: 'bob', status: 'pending', intro: 'Hi', reveal: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     })));
   });
@@ -150,7 +150,8 @@ describe('chat and mutual contact reveal', () => {
   });
   const msg = (uid: string, text: string, from = uid) => {
     const f = as(uid);
-    return stampedWrite(f, uid, 'lastMessageAt', (b) => b.set(doc(collection(f, 'chats/alice_bob/messages')), { from, text, at: serverTimestamp() }));
+    const ref = doc(collection(f, 'chats/alice_bob/messages'));
+    return stampedWrite(f, uid, 'lastMessageAt', `alice_bob/${ref.id}`, (b) => b.set(ref, { from, text, at: serverTimestamp() }));
   };
   it('members send messages; outsiders cannot read or send', async () => {
     await assertSucceeds(msg('alice', 'Which metro line is closest?'));
@@ -184,7 +185,8 @@ describe('chat and mutual contact reveal', () => {
 describe('reports, roles and moderation', () => {
   const report = (reason: string, slaHours: number) => {
     const f = as('alice');
-    return stampedWrite(f, 'alice', 'lastReportAt', (b) => b.set(doc(collection(f, 'reports')), {
+    const ref = doc(collection(f, 'reports'));
+    return stampedWrite(f, 'alice', 'lastReportAt', ref.id, (b) => b.set(ref, {
       reporter: 'alice', targetType: 'user', target: 'bob', reason, note: '', contextId: null, status: 'open', assignee: null,
       createdAt: serverTimestamp(), slaHours,
     }));
@@ -197,7 +199,8 @@ describe('reports, roles and moderation', () => {
   });
   it('cannot file a report as someone else or as already handled', async () => {
     const f = as('alice');
-    await assertFails(stampedWrite(f, 'alice', 'lastReportAt', (b) => b.set(doc(collection(f, 'reports')), {
+    const ref = doc(collection(f, 'reports'));
+    await assertFails(stampedWrite(f, 'alice', 'lastReportAt', ref.id, (b) => b.set(ref, {
       reporter: 'bob', targetType: 'user', target: 'carol', reason: 'scam', note: '', contextId: null, status: 'dismissed', assignee: null,
       createdAt: serverTimestamp(), slaHours: 24,
     })));
