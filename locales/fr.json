@@ -360,7 +360,7 @@
     "storedTitle": "Ce qui est stocké",
     "storedBody": "Votre compte, votre profil, votre progression, vos mises en relation, discussions, publications et signalements sont enregistrés en ligne avec Google Firebase. Certains réglages sont aussi conservés sur cet appareil.",
     "sharedTitle": "Ce qui est partagé",
-    "sharedBody": "Les autres membres dont l’e-mail est vérifié peuvent voir votre nom affiché, votre rôle, ce qui vous a amené ici et les informations que vous laissez visibles. Les informations masquées ne sont jamais affichées ni utilisées pour les mises en relation.",
+    "sharedBody": "Les autres membres dont l’e-mail est vérifié peuvent voir votre nom affiché, votre rôle, votre réponse à « Qu'est-ce qui vous décrit le mieux ? » et les informations que vous laissez visibles. Les informations masquées ne sont jamais affichées ni utilisées pour les mises en relation.",
     "contactTitle": "Coordonnées",
     "contactBody": "Aucun numéro, e-mail ou adresse exacte n'est montré à qui que ce soit tant que vous n'êtes pas tous deux d'accord.",
     "aiTitle": "Fonctions d’IA",

@@ -360,7 +360,7 @@
     "storedTitle": "Apa yang disimpan",
     "storedBody": "Akun, profil, progres daftar periksa, kecocokan, obrolan, postingan, dan laporan Anda disimpan secara daring di Google Firebase. Sebagian pengaturan juga disimpan di perangkat ini.",
     "sharedTitle": "Apa yang dibagikan",
-    "sharedBody": "Anggota lain dengan email terverifikasi dapat melihat nama tampilan, peran, alasan Anda datang, dan detail yang Anda biarkan terlihat. Detail tersembunyi tidak pernah ditampilkan atau dipakai untuk pencocokan.",
+    "sharedBody": "Anggota lain dengan email terverifikasi dapat melihat nama tampilan, peran, jawaban Anda untuk “Mana yang paling sesuai dengan Anda?”, dan detail yang Anda biarkan terlihat. Detail tersembunyi tidak pernah ditampilkan atau dipakai untuk pencocokan.",
     "contactTitle": "Detail kontak",
     "contactBody": "Nomor telepon, email, atau alamat lengkap tidak ditampilkan ke siapa pun sampai kalian berdua setuju.",
     "aiTitle": "Fitur AI",

@@ -360,7 +360,7 @@
     "storedTitle": "What is stored",
     "storedBody": "Your account, profile, checklist progress, matches, chats, posts and reports are stored online with Google Firebase. Some settings are also kept on this device.",
     "sharedTitle": "What is shared",
-    "sharedBody": "Other members with a verified email can see your display name, your role, what brought you here and the details you leave visible. Hidden details are never shown or used for matching.",
+    "sharedBody": "Other members with a verified email can see your display name, your role, your answer to “Which describes you best?” and the details you leave visible. Hidden details are never shown or used for matching.",
     "contactTitle": "Contact details",
     "contactBody": "No phone number, email or exact address is shown to anyone until you both agree.",
     "aiTitle": "AI features",

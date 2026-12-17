@@ -287,9 +287,13 @@ export async function deleteMyAccount(password: string) {
   const replies = await getDocs(query(collectionGroup(db, 'replies'), where('authorUid', '==', uid)));
   await Promise.all(replies.docs.map((r) => updateDoc(r.ref, { deleted: true, body: '', displayName: '' })));
   // My RSVPs, on meetups and on guide events. There is no way to list them by person.
-  const meetups = await getDocs(query(collection(db, 'events'), where('hidden', '==', false), limit(100))).catch(() => null);
-  const guideEvents = await getDocs(collection(db, 'content', 'events', 'items')).catch(() => null);
-  await Promise.all([...(meetups?.docs ?? []), ...(guideEvents?.docs ?? [])].map((e) => deleteDoc(doc(e.ref, 'rsvps', uid))));
+  // An unverified account may not list meetups, and couldn't have joined one.
+  const meetups = await getDocs(query(collection(db, 'events'), where('hidden', '==', false), limit(100))).catch((e) => {
+    if (e.code !== 'permission-denied') throw e;
+    return null;
+  });
+  const guideEvents = await getDocs(collection(db, 'content', 'events', 'items'));
+  await Promise.all([...(meetups?.docs ?? []), ...guideEvents.docs].map((e) => deleteDoc(doc(e.ref, 'rsvps', uid))));
   // Conversations: every message, contact docs, then the connection.
   const conns = await getDocs(query(collection(db, 'connections'), where('members', 'array-contains', uid)));
   for (const c of conns.docs) {

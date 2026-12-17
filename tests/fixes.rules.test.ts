@@ -100,10 +100,29 @@ describe('connections and chats', () => {
     await assertSucceeds(getDocs(collection(as('mod'), `chats/${cid}/messages`)));
     await assertFails(getDocs(collection(as('cat'), `chats/${cid}/messages`)));
   });
+  const freeze = (uid: string, target: string, id = 'r1') => {
+    const f = as(uid);
+    const b = writeBatch(f);
+    b.set(doc(f, 'limits', uid), { lastReportAt: serverTimestamp(), lastReportId: id }, { merge: true });
+    b.set(doc(f, 'reports', id), {
+      reporter: uid, targetType: 'user', target, reason: 'scam', note: '', contextId: null, status: 'open',
+      assignee: null, createdAt: serverTimestamp(), slaHours: 24,
+    });
+    b.set(doc(f, 'frozenChats', cid), { at: serverTimestamp() });
+    return b.commit();
+  };
+  it('a chat cannot be locked without a report about the other person in it', async () => {
+    await connect('connected');
+    await assertFails(setDoc(doc(as('ben'), `frozenChats/${cid}`), { at: serverTimestamp() }));
+    await assertFails(freeze('ben', 'cat'));
+    await assertFails(freeze('cat', 'ana'));
+    await seed((f) => setDoc(doc(f, 'reports/old'), { reporter: 'ben', targetType: 'user', target: 'ana', createdAt: new Date(0) }));
+    await seed((f) => setDoc(doc(f, 'limits/ben'), { lastReportId: 'old' }));
+    await assertFails(setDoc(doc(as('ben'), `frozenChats/${cid}`), { at: serverTimestamp() }));
+  });
   it('a reported conversation cannot be deleted, and the other person is not told', async () => {
     await connect('connected');
-    await assertFails(setDoc(doc(as('cat'), `frozenChats/${cid}`), { at: serverTimestamp() }));
-    await assertSucceeds(setDoc(doc(as('ben'), `frozenChats/${cid}`), { at: serverTimestamp() }));
+    await assertSucceeds(freeze('ben', 'ana'));
     await assertFails(getDoc(doc(as('ana'), `frozenChats/${cid}`)));
     await assertFails(deleteDoc(doc(as('ana'), `chats/${cid}/messages/m1`)));
     await assertFails(deleteDoc(doc(as('ana'), `connections/${cid}`)));
