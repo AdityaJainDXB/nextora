@@ -21,6 +21,7 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 | 12 | Turn on **Apple** in Authentication > Sign-in method (Services ID, key, Key ID, Team ID; add Firebase's `__/auth/handler` URL to the Services ID) | "Continue with Apple" is built and waits on this | Apple Developer + Firebase console | **PAID**: Apple Developer Program $99/yr | Apple sign-in works on both live sites | [ ] |
 | 13 | Native-speaker review of the 13 AI-drafted languages (te, pa, gu, mr, kn, si, ps, fa, zh, fr, id, sw, am) | They are machine drafts; production offers only reviewed ones | — | Free | `reviewedBy`, `reviewedOn`, `released: true` set in `locales/meta.ts` | [ ] |
 | 14 | Check the privacy, consent, account-deletion and moderator text in every language, including `hi`, `ar`, `ur`, `ml`, `ta`, `bn`, `ne`, `tl`, `ru` | It was rewritten in December 2026 to match what the app does; the translations are machine drafts | — | Free | A native speaker (and ideally someone legal, for the English) has signed it off | [ ] |
+| 15 | **Approve meetup hosts**: in `roles/{uid}` add the field `host`, type **boolean**, `true` | Only approved people, moderators and admins can create meetups. Current volunteers can't host until this is done | Firebase console > Firestore | Free | The person sees the host button after reopening the app | [ ] |
 
 ## Step 8 in detail: make a user a moderator
 
@@ -30,6 +31,35 @@ Status: `[ ]` not started, `[x]` done (add who and when).
 4. Document ID: paste the UID.
 5. Add field: name `role`, type **string**, value `moderator`. Save.
 6. In the app, sign out and back in as that user.
+
+## Releasing the security changes (dev project)
+
+Do these in order. Nothing here has been run against `nextora-dev-68159`.
+
+1. `git checkout rules-step1`, then `npm run deploy:rules -- --project nextora-dev-68159`. These rules only add what the new app needs; the app that is live now keeps working.
+2. Merge the `fix/rules-security` pull request. `main` needs a pull request with passing `app` and `worker` checks. Merging publishes the website.
+3. `cd worker && npx wrangler deploy` (creates the `RateLimiter` Durable Object).
+4. Check the website headers: `curl -sI https://nextora-psi.vercel.app` should list `content-security-policy`, `x-frame-options`, `x-content-type-options`, `referrer-policy` and `permissions-policy`.
+5. Do task 15, then from `fix/rules-security` or `main` run `npm run deploy:rules -- --project nextora-dev-68159`.
+
+Between steps 2 and 5, moderators can still read chats through the database rules, and deleting an account still removes the whole chat for both people, although the new privacy text says otherwise. Keep that gap short.
+
+After step 5, anyone still on the old app (an open tab, an old Expo Go copy) can't post, reply, message, send requests or host until they reload or update.
+
+People appear in the directory only after they open the new app once.
+
+## Moving the website to `nextora-prod`
+
+Already done (2026-12-17): the rules and indexes from `fix/rules-security` are deployed there, the two website domains are authorised, and email and Google sign-in are on. It holds no data.
+
+Before changing `WEB_FIREBASE` to `'prod'` in `scripts/buildWeb.mjs`:
+
+- [ ] Turn on Apple sign-in there (task 12), or expect the Apple button to show "isn't switched on".
+- [ ] Load real content (task 9). Production refuses placeholder entries.
+- [ ] Make the moderator and approve hosts again (tasks 8 and 15) in `nextora-prod`.
+- [ ] Tell users that accounts, chats and posts do not move across: everyone signs up again.
+
+Then merge that one-line change. iOS and Android builds are not affected by this setting.
 
 ## Deferred (not in the demo)
 
