@@ -325,7 +325,11 @@
     "sharedContact": "Ibinahagi ni {{name}}",
     "contactLabel": "Ano ang gusto mong ibahagi?",
     "contactPlaceholder": "Halimbawa: numero ng telepono o email",
-    "reportBodyLive": "Mapupunta sa aming mga moderator ang ulat mo. Hindi sasabihin sa kabila kung sino ang nag-ulat."
+    "reportBodyLive": "Mapupunta sa aming mga moderator ang ulat mo. Hindi sasabihin sa kabila kung sino ang nag-ulat.",
+    "tapToReport": "Para mag-report ng mensahe, i-tap ito.",
+    "reportQuote": "Mensaheng ire-report",
+    "deletedAccount": "Buradong account",
+    "departed": "Binura ng taong ito ang kanyang account. Sa iyo pa rin ang chat, at puwede ka pa ring mag-report ng mensahe."
   },
   "replies": {
     "r1": "Maligayang pagdating sa UAE! Masaya akong tumulong sa paninirahan mo.",
@@ -367,11 +371,11 @@
     "aiBody": "Naka-off ang mga AI feature maliban kung i-on mo sa Mga pagpipilian sa privacy. Kapag naka-on, ang pinili mo lang na gamitin dito (text o voice recording) ang ipinapadala sa Google Gemini sa pamamagitan ng aming server. Hindi namin idinadagdag ang pangalan, contact details o mga dating chat mo. Puwedeng mali ang sagot ng AI, at ikaw palagi ang magpapasya.",
     "delete": "Burahin ang aking data",
     "deleteConfirmTitle": "Burahin ang lahat ng data?",
-    "deleteConfirmBody": "Permanente nitong buburahin ang iyong account, profile, progreso, mga post, reply at chat. Hindi na ito mababawi. May ilang record na itatabi: mga report mo o tungkol sa iyo, mga upvote mo, mga usapang na-report o kung saan ka na-block, at mga request mong tinanggihan.",
+    "deleteConfirmBody": "Permanenteng buburahin nito ang iyong account, profile, progreso, mga post, reply, upvote at RSVP. Hindi na ito mababawi. Mananatili sa mga pinadalhan mo ang mga mensaheng ipinadala mo, at ipapakitang mula sa burado nang account. Itinatago rin ang mga report mo o tungkol sa iyo.",
     "deleteConfirm": "Burahin lahat",
     "deleted": "Nabura na ang lahat ng data mo.",
     "modTitle": "Mga moderator",
-    "modBody": "Mababasa ng aming mga moderator ang iyong mga usapan, halimbawa para aksyunan ang isang report. Itinatabi ang na-report na usapan, at hindi ito mabubura ng alinman sa dalawa.",
+    "modBody": "Hindi mababasa ng mga moderator ang iyong mga pribadong chat. Kapag nag-report ka ng mensahe, may kopya ng mensaheng iyon na ipapadala sa kanila kasama ng report mo.",
     "locationTitle": "Lokasyon",
     "locationBody": "Hinihingi lang namin ang lokasyon mo kapag pinili mong maghanap ng mga lugar na malapit sa iyo. Ipinapasa ito sa Google Maps para ipakita ang resulta, at hindi ito iniimbak ng NEXTORA."
   },
@@ -518,7 +522,7 @@
     "exported": "Handa na ang data file mo.",
     "delete": "Burahin ang account ko",
     "deleteTitle": "Burahin ang account mo?",
-    "deleteBody": "Permanente nitong buburahin ang iyong account, profile, progreso, mga post, reply at chat. Hindi na ito mababawi. May ilang record na itatabi: mga report mo o tungkol sa iyo, mga upvote mo, mga usapang na-report o kung saan ka na-block, at mga request mong tinanggihan.",
+    "deleteBody": "Permanenteng buburahin nito ang iyong account, profile, progreso, mga post, reply, upvote at RSVP. Hindi na ito mababawi. Mananatili sa mga pinadalhan mo ang mga mensaheng ipinadala mo, at ipapakitang mula sa burado nang account. Itinatago rin ang mga report mo o tungkol sa iyo.",
     "deleteConfirm": "Burahin ang account",
     "passwordToConfirm": "Ang password mo, para kumpirmahin"
   },
@@ -682,7 +686,8 @@
     "errBody": "Ilarawan ang meetup sa hindi bababa sa 10 character.",
     "errPlace": "Ilagay ang lugar.",
     "errPast": "Dapat nasa hinaharap ang oras ng simula.",
-    "errEnd": "Hanggang 24 oras lang ang meetup."
+    "errEnd": "Hanggang 24 oras lang ang meetup.",
+    "needApproval": "Mga aprubadong guide lang ang puwedeng mag-host ng meetup. Hilingin sa NEXTORA team na aprubahan ka."
   },
   "actions": {
     "appStore": "App Store",
@@ -825,10 +830,7 @@
     "setDismissed": "Ibasura",
     "done": "Tapos na. Na-save sa audit log.",
     "typeEvent": "Event",
-    "viewChat": "Tingnan ang chat",
-    "noChat": "Walang mensahe sa pagitan ng dalawang ito.",
-    "reporter": "Nag-report",
-    "reported": "Na-report na tao"
+    "quote": "Ini-report na mensahe"
   },
   "explore": {
     "title": "Gabay sa mga Emirate",

@@ -88,7 +88,7 @@ export async function setHidden(id: string, hidden: boolean) {
 export async function rsvp(id: string, status: Rsvp | null) {
   const { db, uid } = need();
   const ref = doc(db, 'events', id, 'rsvps', uid);
-  if (status) await setDoc(ref, { status, at: serverTimestamp() });
+  if (status) await setDoc(ref, { status, at: serverTimestamp(), uid });
   else await deleteDoc(ref);
 }
 export async function myRsvp(id: string): Promise<Rsvp | null> {

@@ -325,7 +325,11 @@
     "sharedContact": "{{name}} a partagé",
     "contactLabel": "Que souhaitez-vous partager ?",
     "contactPlaceholder": "Par exemple, un numéro de téléphone ou un e-mail",
-    "reportBodyLive": "Votre signalement va à nos modérateurs. L'autre personne ne sait pas qui l'a signalée."
+    "reportBodyLive": "Votre signalement va à nos modérateurs. L'autre personne ne sait pas qui l'a signalée.",
+    "tapToReport": "Pour signaler un message, touchez-le.",
+    "reportQuote": "Message signalé",
+    "deletedAccount": "Compte supprimé",
+    "departed": "Cette personne a supprimé son compte. Vous gardez la discussion et pouvez toujours signaler un message."
   },
   "replies": {
     "r1": "Bienvenue aux Émirats ! Ravi de vous aider à vous installer.",
@@ -367,11 +371,11 @@
     "aiBody": "Les fonctions d’IA sont désactivées tant que vous ne les activez pas dans vos choix de confidentialité. Quand l’une est active, seul ce que vous choisissez d’y utiliser (texte ou enregistrement vocal) est envoyé à Google Gemini via notre serveur. Nous n’ajoutons ni votre nom, ni vos coordonnées, ni vos anciennes discussions. L’IA peut se tromper, et la décision vous revient toujours.",
     "delete": "Supprimer mes données",
     "deleteConfirmTitle": "Supprimer toutes les données ?",
-    "deleteConfirmBody": "Votre compte, votre profil, votre progression, vos publications, réponses et discussions seront supprimés définitivement. Cette action est irréversible. Certaines données sont conservées : les signalements faits par vous ou vous concernant, vos votes positifs, les conversations signalées ou dans lesquelles vous avez été bloqué, et vos demandes refusées.",
+    "deleteConfirmBody": "Votre compte, votre profil, votre progression, vos publications, réponses, votes et inscriptions seront supprimés définitivement. C’est irréversible. Les messages que vous avez envoyés restent chez leurs destinataires, affichés comme venant d’un compte supprimé. Les signalements que vous avez faits ou qui vous concernent sont aussi conservés.",
     "deleteConfirm": "Tout supprimer",
     "deleted": "Toutes vos données ont été supprimées.",
     "modTitle": "Modérateurs",
-    "modBody": "Nos modérateurs peuvent lire vos conversations, par exemple pour traiter un signalement. Une conversation signalée est conservée et aucune des deux personnes ne peut la supprimer.",
+    "modBody": "Les modérateurs ne peuvent pas lire vos discussions privées. Si vous signalez un message, une copie leur est envoyée avec votre signalement.",
     "locationTitle": "Position",
     "locationBody": "Nous demandons votre position uniquement quand vous choisissez de chercher des lieux près de vous. Elle est transmise à Google Maps pour afficher les résultats, et NEXTORA ne la conserve pas."
   },
@@ -518,7 +522,7 @@
     "exported": "Votre fichier de données est prêt.",
     "delete": "Supprimer mon compte",
     "deleteTitle": "Supprimer votre compte ?",
-    "deleteBody": "Votre compte, votre profil, votre progression, vos publications, réponses et discussions seront supprimés définitivement. Cette action est irréversible. Certaines données sont conservées : les signalements faits par vous ou vous concernant, vos votes positifs, les conversations signalées ou dans lesquelles vous avez été bloqué, et vos demandes refusées.",
+    "deleteBody": "Votre compte, votre profil, votre progression, vos publications, réponses, votes et inscriptions seront supprimés définitivement. C’est irréversible. Les messages que vous avez envoyés restent chez leurs destinataires, affichés comme venant d’un compte supprimé. Les signalements que vous avez faits ou qui vous concernent sont aussi conservés.",
     "deleteConfirm": "Supprimer le compte",
     "passwordToConfirm": "Votre mot de passe, pour confirmer"
   },
@@ -682,7 +686,8 @@
     "errBody": "Décrivez la rencontre en au moins 10 caractères.",
     "errPlace": "Ajoutez le lieu.",
     "errPast": "L'heure de début doit être dans le futur.",
-    "errEnd": "Une rencontre peut durer jusqu'à 24 heures."
+    "errEnd": "Une rencontre peut durer jusqu'à 24 heures.",
+    "needApproval": "Seuls les guides approuvés peuvent organiser des rencontres. Demandez à l’équipe NEXTORA de vous approuver."
   },
   "actions": {
     "appStore": "App Store",
@@ -825,10 +830,7 @@
     "setDismissed": "Rejeter",
     "done": "C'est fait. Enregistré dans le journal d'audit.",
     "typeEvent": "Événement",
-    "viewChat": "Voir la discussion",
-    "noChat": "Aucun message entre ces deux personnes.",
-    "reporter": "Auteur du signalement",
-    "reported": "Personne signalée"
+    "quote": "Message signalé"
   },
   "explore": {
     "title": "Explorer les émirats",

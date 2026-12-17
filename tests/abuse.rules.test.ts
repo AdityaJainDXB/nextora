@@ -62,7 +62,7 @@ describe('rate limits', () => {
   });
 });
 
-describe('a blocked person cannot erase the conversation', () => {
+describe('nobody can erase the other person\'s copy of a conversation', () => {
   beforeEach(async () => {
     await seed(async (f) => {
       await setDoc(doc(f, 'connections/mal_vic'), { members: ['mal', 'vic'], from: 'mal', to: 'vic', status: 'connected', reveal: {} });
@@ -83,16 +83,19 @@ describe('a blocked person cannot erase the conversation', () => {
     await assertFails(deleteDoc(doc(f, 'connections/mal_vic')));
     await assertSucceeds(deleteDoc(doc(f, 'connections/mal_vic/contact/mal')));
   });
-  it('still lets the person who blocked delete their account data', async () => {
+  it.each([['vic', true], ['mal', false]])('refuses %s while the other has an account (blocked: %s)', async (uid, blocked) => {
+    if (blocked) await blockMal();
+    const f = as(uid);
+    await assertFails(deleteDoc(doc(f, 'chats/mal_vic/messages/m1')));
+    await assertFails(deleteDoc(doc(f, 'chats/mal_vic/messages/m2')));
+    await assertFails(deleteDoc(doc(f, 'connections/mal_vic')));
+  });
+  it('lets the one who stayed clear it once the other has left', async () => {
     await blockMal();
+    await seed((f) => deleteDoc(doc(f, 'users/mal')));
     const f = as('vic');
     await assertSucceeds(deleteDoc(doc(f, 'chats/mal_vic/messages/m1')));
     await assertSucceeds(deleteDoc(doc(f, 'connections/mal_vic/contact/mal')));
-    await assertSucceeds(deleteDoc(doc(f, 'connections/mal_vic')));
-  });
-  it('lets either member delete when nobody is blocked', async () => {
-    const f = as('mal');
-    await assertSucceeds(deleteDoc(doc(f, 'chats/mal_vic/messages/m2')));
     await assertSucceeds(deleteDoc(doc(f, 'connections/mal_vic')));
   });
 });

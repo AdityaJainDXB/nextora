@@ -31,6 +31,7 @@ beforeEach(async () => {
   await seed(async (f) => {
     for (const u of ['guide', 'newbie']) await setDoc(doc(f, `users/${u}`), { language: 'en' });
     await setDoc(doc(f, 'users/guide/private/profile'), { role: 'volunteer' });
+    await setDoc(doc(f, 'roles/guide'), { host: true });
     await setDoc(doc(f, 'publicProfiles/guide'), { displayName: 'Anjali', role: 'volunteer' });
     await setDoc(doc(f, 'users/newbie/private/profile'), { role: 'newcomer' });
     await setDoc(doc(f, 'publicProfiles/newbie'), { displayName: 'Ravi', role: 'newcomer' });
@@ -38,7 +39,11 @@ beforeEach(async () => {
 });
 
 describe('hosting', () => {
-  it('a verified guide can host', async () => { await assertSucceeds(host('guide', ev('guide', 'Anjali'))); });
+  it('an approved host can host', async () => { await assertSucceeds(host('guide', ev('guide', 'Anjali'))); });
+  it('calling yourself a volunteer is not enough', async () => {
+    await seed((f) => deleteDoc(doc(f, 'roles/guide')));
+    await assertFails(host('guide', ev('guide', 'Anjali')));
+  });
   it('newcomers and unverified users cannot host', async () => {
     await assertFails(host('newbie', ev('newbie', 'Ravi')));
     const f = as('guide', false);

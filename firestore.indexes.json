@@ -1,7 +1,7 @@
 {
   "indexes": [
     {
-      "collectionGroup": "publicProfiles",
+      "collectionGroup": "directory",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "collectionGroup": "publicProfiles",
+      "collectionGroup": "directory",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "collectionGroup": "publicProfiles",
+      "collectionGroup": "directory",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "collectionGroup": "publicProfiles",
+      "collectionGroup": "directory",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -122,6 +122,34 @@
       "collectionGroup": "blocked",
       "fieldPath": "uid",
       "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "votes",
+      "fieldPath": "uid",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "rsvps",
+      "fieldPath": "uid",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
         {
           "order": "ASCENDING",
           "queryScope": "COLLECTION_GROUP"

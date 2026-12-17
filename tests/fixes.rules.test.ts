@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 describe('18+ check', () => {
-  const list = (uid: string) => getDocs(query(collection(as(uid), 'publicProfiles'), limit(10)));
+  const list = (uid: string) => getDocs(query(collection(as(uid), 'directory'), limit(10)));
   it('needs the account document written after the age question', async () => {
     await assertFails(list('nobody'));
     await assertFails(request('nobody', 'ben'));
@@ -84,49 +84,96 @@ describe('contact details and names', () => {
   });
 });
 
+describe('directory', () => {
+  const entry = { role: 'newcomer', emirate: 'dubai', languages: ['en'] };
+  const mirror = (uid: string, data: Record<string, unknown>) => setDoc(doc(as(uid), `directory/${uid}`), data);
+  beforeEach(() => seed((f) => setDoc(doc(f, 'publicProfiles/ana'), { displayName: 'ana', ...entry })));
+  it('holds only what matches your own public profile', async () => {
+    await assertSucceeds(mirror('ana', entry));
+    await assertFails(mirror('ana', { ...entry, emirate: 'sharjah' }));
+    await assertFails(mirror('ana', { ...entry, displayName: 'ana' }));
+    await assertFails(setDoc(doc(as('ben'), 'directory/ana'), entry));
+  });
+  it('lets someone you blocked find an entry but not open your profile', async () => {
+    await assertSucceeds(mirror('ana', entry));
+    await seed((f) => setDoc(doc(f, 'blocks/ana/blocked/ben'), { uid: 'ben' }));
+    await assertSucceeds(getDocs(query(collection(as('ben'), 'directory'), limit(10))));
+    await assertFails(getDoc(doc(as('ben'), 'publicProfiles/ana')));
+    await assertFails(getDocs(query(collection(as('ben'), 'publicProfiles'), limit(10))));
+  });
+});
+
 describe('connections and chats', () => {
   const cid = 'ana_ben';
   const connect = (status: string) => seed(async (f) => {
-    await setDoc(doc(f, `connections/${cid}`), { members: ['ana', 'ben'], from: 'ana', to: 'ben', status, reveal: {} });
+    await setDoc(doc(f, `connections/${cid}`), { members: ['ana', 'ben'], from: 'ana', to: 'ben', status, intro: 'Hello there', reveal: {} });
     await setDoc(doc(f, `chats/${cid}/messages/m1`), { from: 'ana', text: 'hi', at: new Date() });
   });
-  it('a declined sender cannot delete the request and send it again', async () => {
-    await connect('declined');
-    await assertFails(deleteDoc(doc(as('ana'), `connections/${cid}`)));
-    await assertSucceeds(deleteDoc(doc(as('ben'), `connections/${cid}`)));
-  });
-  it('moderators can read messages, other people cannot', async () => {
+  const leave = (uid: string) => seed((f) => deleteDoc(doc(f, `users/${uid}`)));
+  const message = (uid: string) => deleteDoc(doc(as(uid), `chats/${cid}/messages/m1`));
+  const drop = (uid: string) => deleteDoc(doc(as(uid), `connections/${cid}`));
+  it('only the two people can read it, moderators included', async () => {
     await connect('connected');
-    await assertSucceeds(getDocs(collection(as('mod'), `chats/${cid}/messages`)));
+    await assertSucceeds(getDocs(collection(as('ben'), `chats/${cid}/messages`)));
+    await assertFails(getDocs(collection(as('mod'), `chats/${cid}/messages`)));
+    await assertFails(getDoc(doc(as('mod'), `connections/${cid}`)));
     await assertFails(getDocs(collection(as('cat'), `chats/${cid}/messages`)));
   });
-  const freeze = (uid: string, target: string, id = 'r1') => {
+  it.each(['connected', 'blocked'])('nobody can erase a %s chat while the other has an account', async (status) => {
+    await connect(status);
+    for (const uid of ['ana', 'ben']) {
+      await assertFails(message(uid));
+      await assertFails(drop(uid));
+    }
+  });
+  it('can be cleared once the other has left, and takes no new messages', async () => {
+    await connect('connected');
+    await leave('ana');
+    const f = as('ben');
+    const b = writeBatch(f);
+    b.set(doc(f, 'limits/ben'), { lastMessageAt: serverTimestamp(), lastMessageId: `${cid}/m2` }, { merge: true });
+    b.set(doc(f, `chats/${cid}/messages/m2`), { from: 'ben', text: 'still there?', at: serverTimestamp() });
+    await assertFails(b.commit());
+    await assertSucceeds(message('ben'));
+    await assertSucceeds(drop('ben'));
+  });
+  it.each(['pending', 'declined'])('the recipient can drop a %s request but its sender cannot', async (status) => {
+    await connect(status);
+    await assertFails(drop('ana'));
+    await assertSucceeds(drop('ben'));
+  });
+
+  const report = (uid: string, extra: Record<string, unknown>) => {
     const f = as(uid);
     const b = writeBatch(f);
-    b.set(doc(f, 'limits', uid), { lastReportAt: serverTimestamp(), lastReportId: id }, { merge: true });
-    b.set(doc(f, 'reports', id), {
-      reporter: uid, targetType: 'user', target, reason: 'scam', note: '', contextId: null, status: 'open',
-      assignee: null, createdAt: serverTimestamp(), slaHours: 24,
+    b.set(doc(f, 'limits', uid), { lastReportAt: serverTimestamp(), lastReportId: 'r1' }, { merge: true });
+    b.set(doc(f, 'reports/r1'), {
+      reporter: uid, targetType: 'user', target: 'ana', reason: 'scam', note: '', contextId: cid, status: 'open',
+      assignee: null, createdAt: serverTimestamp(), slaHours: 24, ...extra,
     });
-    b.set(doc(f, 'frozenChats', cid), { at: serverTimestamp() });
     return b.commit();
   };
-  it('a chat cannot be locked without a report about the other person in it', async () => {
+  it.each([['m1', 'hi'], ['intro', 'Hello there']])('a report can quote what they really wrote (%s)', async (messageId, quote) => {
     await connect('connected');
-    await assertFails(setDoc(doc(as('ben'), `frozenChats/${cid}`), { at: serverTimestamp() }));
-    await assertFails(freeze('ben', 'cat'));
-    await assertFails(freeze('cat', 'ana'));
-    await seed((f) => setDoc(doc(f, 'reports/old'), { reporter: 'ben', targetType: 'user', target: 'ana', createdAt: new Date(0) }));
-    await seed((f) => setDoc(doc(f, 'limits/ben'), { lastReportId: 'old' }));
-    await assertFails(setDoc(doc(as('ben'), `frozenChats/${cid}`), { at: serverTimestamp() }));
+    await assertSucceeds(report('ben', { messageId, quote }));
   });
-  it('a reported conversation cannot be deleted, and the other person is not told', async () => {
+  it('refuses a quote that is made up, their own, or from someone else\'s chat', async () => {
     await connect('connected');
-    await assertSucceeds(freeze('ben', 'ana'));
-    await assertFails(getDoc(doc(as('ana'), `frozenChats/${cid}`)));
-    await assertFails(deleteDoc(doc(as('ana'), `chats/${cid}/messages/m1`)));
-    await assertFails(deleteDoc(doc(as('ana'), `connections/${cid}`)));
-    await assertFails(deleteDoc(doc(as('ben'), `frozenChats/${cid}`)));
+    await assertFails(report('ben', { messageId: 'm1', quote: 'send me money' }));
+    await assertFails(report('ben', { messageId: 'intro', quote: 'send me money' }));
+    await assertFails(report('ben', { quote: 'hi' }));
+    await assertFails(report('ben', { target: 'cat', messageId: 'm1', quote: 'hi' }));
+    await assertFails(report('cat', { messageId: 'm1', quote: 'hi' }));
+    await assertFails(report('ana', { target: 'ana', messageId: 'm1', quote: 'hi' }));
+  });
+});
+
+describe('votes and RSVPs', () => {
+  it.each(['votes', 'rsvps'])('lets people list only their own %s', async (group) => {
+    await seed((f) => setDoc(doc(f, `forumPosts/p1/${group}/ana`), { uid: 'ana' }));
+    const mine = (uid: string) => getDocs(query(collectionGroup(as(uid), group), where('uid', '==', 'ana')));
+    await assertSucceeds(mine('ana'));
+    await assertFails(mine('ben'));
   });
 });
 

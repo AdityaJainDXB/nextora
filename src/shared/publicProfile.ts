@@ -49,3 +49,8 @@ export function buildPublicProfile(p: PrivateProfile, isTeam: boolean): PublicPr
   // `reason` (why they came) is never public.
   return out;
 }
+
+/** The searchable part of a public profile, kept in directory/{uid}. */
+export function directoryEntry({ role, emirate, languages }: { role?: unknown; emirate?: unknown; languages?: unknown }) {
+  return { role, ...(emirate !== undefined && { emirate }), ...(languages !== undefined && { languages }) };
+}

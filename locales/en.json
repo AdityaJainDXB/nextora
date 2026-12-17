@@ -325,7 +325,11 @@
     "sharedContact": "{{name}} shared",
     "contactLabel": "What would you like to share?",
     "contactPlaceholder": "For example, a phone number or email",
-    "reportBodyLive": "Your report goes to our moderators. The other person isn't told who reported them."
+    "reportBodyLive": "Your report goes to our moderators. The other person isn't told who reported them.",
+    "tapToReport": "To report a message, tap it.",
+    "reportQuote": "Message being reported",
+    "deletedAccount": "Deleted account",
+    "departed": "This person deleted their account. You keep the chat, and you can still report a message."
   },
   "replies": {
     "r1": "Welcome to the UAE! Happy to help you settle in.",
@@ -367,11 +371,11 @@
     "aiBody": "AI features are off unless you turn them on in Privacy choices. When one is on, only what you choose to use with it (text or a voice recording) is sent through our server to Google Gemini. We don’t add your name, contact details or past chats. AI answers can be wrong, and you always decide.",
     "delete": "Delete my data",
     "deleteConfirmTitle": "Delete all data?",
-    "deleteConfirmBody": "This permanently deletes your account, profile, progress, posts, replies and chats. It can’t be undone. Some records are kept: reports by or about you, your upvotes, conversations that were reported or where you were blocked, and requests of yours that were declined.",
+    "deleteConfirmBody": "This permanently deletes your account, profile, progress, posts, replies, upvotes and RSVPs. It can’t be undone. Messages you sent stay with the people you sent them to, shown as from a deleted account. Reports by or about you are also kept.",
     "deleteConfirm": "Delete everything",
     "deleted": "All your data has been deleted.",
     "modTitle": "Moderators",
-    "modBody": "Our moderators can read your conversations, for example to act on a report. A reported conversation is kept, and neither person can delete it.",
+    "modBody": "Moderators can’t read your private chats. If you report a message, a copy of that message is sent to them with your report.",
     "locationTitle": "Location",
     "locationBody": "We ask for your location only when you choose to find places near you. It is passed to Google Maps to show results, and NEXTORA doesn’t store it."
   },
@@ -518,7 +522,7 @@
     "exported": "Your data file is ready.",
     "delete": "Delete my account",
     "deleteTitle": "Delete your account?",
-    "deleteBody": "This permanently deletes your account, profile, progress, posts, replies and chats. It can’t be undone. Some records are kept: reports by or about you, your upvotes, conversations that were reported or where you were blocked, and requests of yours that were declined.",
+    "deleteBody": "This permanently deletes your account, profile, progress, posts, replies, upvotes and RSVPs. It can’t be undone. Messages you sent stay with the people you sent them to, shown as from a deleted account. Reports by or about you are also kept.",
     "deleteConfirm": "Delete account",
     "passwordToConfirm": "Your password, to confirm"
   },
@@ -682,7 +686,8 @@
     "errBody": "Describe the meetup in at least 10 characters.",
     "errPlace": "Add the place.",
     "errPast": "The start time must be in the future.",
-    "errEnd": "A meetup can last up to 24 hours."
+    "errEnd": "A meetup can last up to 24 hours.",
+    "needApproval": "Only approved guides can host meetups. Ask the NEXTORA team to approve you."
   },
   "actions": {
     "appStore": "App Store",
@@ -825,10 +830,7 @@
     "setDismissed": "Dismiss",
     "done": "Done. Saved to the audit log.",
     "typeEvent": "Event",
-    "viewChat": "View chat",
-    "noChat": "No messages between these two people.",
-    "reporter": "Reporter",
-    "reported": "Reported person"
+    "quote": "Reported message"
   },
   "explore": {
     "title": "Emirate explorer",

@@ -10,10 +10,10 @@ import {
   signInWithEmailLink, signOut, type User,
 } from 'firebase/auth';
 import {
-  addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference,
+  addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, increment, startAfter, type DocumentReference, type Firestore, type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { fb } from './firebase';
-import { buildPublicProfile } from '../shared/publicProfile';
+import { buildPublicProfile, directoryEntry } from '../shared/publicProfile';
 import type { ConsentKey, Profile } from '../store/types';
 
 const EMAIL_KEY = 'nextora:emailForLink';
@@ -268,6 +268,33 @@ async function confirmIdentity(u: User, password: string) {
  * replies and conversations, then the sign-in itself. Reports, upvotes and the conversations the
  * rules keep as evidence stay.
  */
+/** Every meetup anyone can see; the rules allow 100 a page. */
+async function visibleMeetups(db: Firestore) {
+  const visible = [collection(db, 'events'), where('hidden', '==', false)] as const;
+  const found: QueryDocumentSnapshot[] = [];
+  let page = query(...visible, limit(100));
+  for (;;) {
+    const snap = await getDocs(page);
+    found.push(...snap.docs);
+    if (snap.size < 100) return found;
+    page = query(...visible, startAfter(snap.docs[99]), limit(100));
+  }
+}
+
+/** Votes carry my uid so they can be listed; ones cast before that are found post by post. */
+async function removeMyVotes(db: Firestore, uid: string) {
+  const tagged = await getDocs(query(collectionGroup(db, 'votes'), where('uid', '==', uid)));
+  const posts = await getDocs(query(collection(db, 'forumPosts'), where('hidden', '==', false)));
+  const older = await Promise.all(posts.docs.map((p) => getDoc(doc(p.ref, 'votes', uid))));
+  const mine = new Map([...tagged.docs, ...older.filter((v) => v.exists())].map((v) => [v.ref.path, v.ref]));
+  for (const vote of mine.values()) {
+    const b = writeBatch(db);
+    b.delete(vote);
+    b.update(vote.parent.parent!, { upvotes: increment(-1) });
+    await b.commit();
+  }
+}
+
 export async function deleteMyAccount(password: string) {
   const { db, auth } = need();
   const u = auth.currentUser!;
@@ -277,7 +304,7 @@ export async function deleteMyAccount(password: string) {
     const snap = await getDocs(collection(db, path)).catch(() => null);
     await Promise.all((snap?.docs ?? []).map((d) => del(d.ref)));
   };
-  // The rules keep reported, blocked and declined conversations.
+  // The rules keep conversations with people who still have an account.
   const remove = (ref: DocumentReference) => deleteDoc(ref).catch((e) => {
     if (e.code !== 'permission-denied') throw e;
   });
@@ -286,25 +313,32 @@ export async function deleteMyAccount(password: string) {
   await Promise.all(posts.docs.map((p) => updateDoc(p.ref, { deleted: true, title: '', body: '', displayName: '', updatedAt: serverTimestamp() })));
   const replies = await getDocs(query(collectionGroup(db, 'replies'), where('authorUid', '==', uid)));
   await Promise.all(replies.docs.map((r) => updateDoc(r.ref, { deleted: true, body: '', displayName: '' })));
-  // My RSVPs, on meetups and on guide events. There is no way to list them by person.
+  await removeMyVotes(db, uid);
+  // My RSVPs. Tagged ones include hidden meetups; older ones are found by going through the lists.
   // An unverified account may not list meetups, and couldn't have joined one.
-  const meetups = await getDocs(query(collection(db, 'events'), where('hidden', '==', false), limit(100))).catch((e) => {
+  const meetups = await visibleMeetups(db).catch((e) => {
     if (e.code !== 'permission-denied') throw e;
-    return null;
+    return [];
   });
+  const tagged = await getDocs(query(collectionGroup(db, 'rsvps'), where('uid', '==', uid)));
   const guideEvents = await getDocs(collection(db, 'content', 'events', 'items'));
-  await Promise.all([...(meetups?.docs ?? []), ...guideEvents.docs].map((e) => deleteDoc(doc(e.ref, 'rsvps', uid))));
-  // Conversations: every message, contact docs, then the connection.
+  await Promise.all([
+    ...tagged.docs.map((r) => deleteDoc(r.ref)),
+    ...[...meetups, ...guideEvents.docs].map((e) => deleteDoc(doc(e.ref, 'rsvps', uid))),
+  ]);
+  // What I sent stays with the person I sent it to; a conversation is cleared once both have left.
   const conns = await getDocs(query(collection(db, 'connections'), where('members', 'array-contains', uid)));
   for (const c of conns.docs) {
-    await wipe(`chats/${c.id}/messages`, remove);
-    // Listing this collection can be denied after a conversation is blocked:
-    // members may delete contact docs, but can read the other person's doc only
-    // while both have agreed and the connection is still connected. The parent
-    // record gives us both document IDs, so delete those known paths directly.
-    const members = (c.data().members as string[] | undefined) ?? [];
-    await Promise.all(members.map((member) => remove(doc(db, 'connections', c.id, 'contact', member))));
-    await remove(c.ref);
+    const { members, to, status } = c.data() as { members: string[]; to: string; status: string };
+    const contact = (member: string) => doc(db, 'connections', c.id, 'contact', member);
+    await deleteDoc(contact(uid));
+    // Removing their contact doc is only allowed once they have left, so it doubles as the check.
+    const theyLeft = await deleteDoc(contact(members.find((m) => m !== uid)!)).then(() => true, (e) => {
+      if (e.code !== 'permission-denied') throw e;
+      return false;
+    });
+    if (theyLeft) await wipe(`chats/${c.id}/messages`, remove);
+    if (theyLeft || (to === uid && (status === 'pending' || status === 'declined'))) await remove(c.ref);
   }
   // Meetups I host (their RSVP docs first).
   const hosted = await getDocs(query(collection(db, 'events'), where('hostUid', '==', uid), limit(100))).catch(() => null);
@@ -324,7 +358,7 @@ export async function deleteMyAccount(password: string) {
     const ids = Object.keys(stamps.data()).filter((k) => k.endsWith('Id'));
     if (ids.length) await updateDoc(stamps.ref, Object.fromEntries(ids.map((k) => [k, ''])));
   }
-  for (const path of [`users/${uid}/private/profile`, `publicProfiles/${uid}`, `users/${uid}`]) {
+  for (const path of [`users/${uid}/private/profile`, `directory/${uid}`, `publicProfiles/${uid}`, `users/${uid}`]) {
     await deleteDoc(doc(db, path)).catch(() => {});
   }
   await deleteUser(u);
@@ -346,6 +380,7 @@ export async function saveProfile(uid: string, p: Profile) {
   const b = writeBatch(db);
   b.set(doc(db, 'users', uid, 'private', 'profile'), data);
   b.set(doc(db, 'publicProfiles', uid), { ...pub, updatedAt: serverTimestamp() });
+  b.set(doc(db, 'directory', uid), directoryEntry(pub));
   await b.commit();
 }
 
@@ -353,6 +388,11 @@ export async function loadProfile(uid: string): Promise<Profile | null> {
   const { db } = need();
   const snap = await getDoc(doc(db, 'users', uid, 'private', 'profile'));
   if (!snap.exists()) return null;
+  // Profiles saved before the directory existed are added the next time their owner signs in.
+  if (!(await getDoc(doc(db, 'directory', uid))).exists()) {
+    const pub = await getDoc(doc(db, 'publicProfiles', uid));
+    if (pub.exists()) await setDoc(doc(db, 'directory', uid), directoryEntry(pub.data()));
+  }
   const { updatedAt: _u, ...rest } = snap.data();
   return { reason: null, ...rest } as Profile;
 }
@@ -382,12 +422,20 @@ export async function saveSettings(uid: string, patch: Partial<{ matchingOn: boo
   await updateDoc(doc(db, 'users', uid), patch);
 }
 
-/** Moderator / team role, set by a person in the Firebase console (roles/{uid}). */
-export async function myRole(uid: string): Promise<string | null> {
+/** roles/{uid}, set by a person in the Firebase console. */
+async function roleDoc(uid: string) {
   const s = fb();
   if (!s) return null;
   const d = await getDoc(doc(s.db, 'roles', uid)).catch(() => null);
-  return d?.exists() ? (d.data().role as string) : null;
+  return d?.data() ?? null;
+}
+
+/** Moderator / team role. */
+export const myRole = async (uid: string): Promise<string | null> => (await roleDoc(uid))?.role ?? null;
+
+export async function canHost(uid: string) {
+  const r = await roleDoc(uid);
+  return r?.host === true || ['moderator', 'admin'].includes(r?.role);
 }
 
 /**

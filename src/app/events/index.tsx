@@ -6,7 +6,7 @@ import { colors, space } from '../../../theme';
 import { VerifyBanner } from '../../components/VerifyBanner';
 import { Button, Card, Chip, DateBadge, Empty, IconButton, Loading, Row, T, Tag } from '../../components/ui';
 import { Screen } from '../../components/layout';
-import { useAuth } from '../../lib/auth';
+import { useAuth, useCanHost } from '../../lib/auth';
 import { fmtWhen, useEvents } from '../../lib/events';
 import { useLang } from '../../lib/lang';
 import { useStore } from '../../store/AppStore';
@@ -20,7 +20,7 @@ export default function Events() {
   const { state } = useStore();
   const ev = useEvents();
   const [emirate, setEmirate] = useState<Emirate | null>(null);
-  const isGuide = state.profile?.role === 'volunteer';
+  const approved = useCanHost();
   const list = (ev.data ?? []).filter((e) => !emirate || e.emirate === emirate).filter((e) => state.settings.showSample || !e.isSample);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
@@ -31,8 +31,8 @@ export default function Events() {
       <T color={colors.textMuted}>{t('events.meetupsIntro')}</T>
       {!verified ? <><VerifyBanner /><Empty icon="mail-unread-outline" text={t('match.verifyFirst')} /></> : (
         <>
-          {isGuide ? <Button icon="add-circle-outline" label={t('events.host')} onPress={() => router.push('/events/new')} />
-            : <T v="small" color={colors.textMuted}>{t('events.guidesHost')}</T>}
+          {approved ? <Button icon="add-circle-outline" label={t('events.host')} onPress={() => router.push('/events/new')} />
+            : <T v="small" color={colors.textMuted}>{t(state.profile?.role === 'volunteer' ? 'events.needApproval' : 'events.guidesHost')}</T>}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
             <Chip label={t('appv.allEmirates')} selected={!emirate} onPress={() => setEmirate(null)} />
             {ALL_EMIRATES.map((e) => <Chip key={e} label={t(`emirates.${e}`)} selected={emirate === e} onPress={() => setEmirate(emirate === e ? null : e)} />)}

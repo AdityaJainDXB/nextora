@@ -325,7 +325,11 @@
     "sharedContact": "{{name}} membagikan",
     "contactLabel": "Apa yang ingin Anda bagikan?",
     "contactPlaceholder": "Contoh: nomor telepon atau email",
-    "reportBodyLive": "Laporan Anda dikirim ke moderator kami. Orang tersebut tidak diberi tahu siapa yang melaporkan."
+    "reportBodyLive": "Laporan Anda dikirim ke moderator kami. Orang tersebut tidak diberi tahu siapa yang melaporkan.",
+    "tapToReport": "Untuk melaporkan pesan, ketuk pesan itu.",
+    "reportQuote": "Pesan yang dilaporkan",
+    "deletedAccount": "Akun dihapus",
+    "departed": "Orang ini telah menghapus akunnya. Obrolan tetap ada pada Anda, dan Anda masih bisa melaporkan pesan."
   },
   "replies": {
     "r1": "Selamat datang di UEA! Senang bisa membantu Anda menetap.",
@@ -367,11 +371,11 @@
     "aiBody": "Fitur AI nonaktif kecuali Anda menyalakannya di Pilihan privasi. Saat aktif, hanya yang Anda pilih untuk dipakai (teks atau rekaman suara) yang dikirim lewat server kami ke Google Gemini. Kami tidak menambahkan nama, detail kontak, atau obrolan lama Anda. Jawaban AI bisa salah, dan keputusan selalu di tangan Anda.",
     "delete": "Hapus data saya",
     "deleteConfirmTitle": "Hapus semua data?",
-    "deleteConfirmBody": "Ini menghapus akun, profil, progres, postingan, balasan, dan obrolan Anda secara permanen. Tidak bisa dibatalkan. Sebagian catatan tetap disimpan: laporan dari atau tentang Anda, suara dukungan Anda, percakapan yang dilaporkan atau tempat Anda diblokir, dan permintaan Anda yang ditolak.",
+    "deleteConfirmBody": "Tindakan ini menghapus permanen akun, profil, progres, postingan, balasan, dukungan suara, dan RSVP Anda. Tidak bisa dibatalkan. Pesan yang Anda kirim tetap ada pada penerimanya dan ditampilkan sebagai dari akun yang dihapus. Laporan dari atau tentang Anda juga disimpan.",
     "deleteConfirm": "Hapus semuanya",
     "deleted": "Semua data Anda telah dihapus.",
     "modTitle": "Moderator",
-    "modBody": "Moderator kami dapat membaca percakapan Anda, misalnya untuk menindaklanjuti laporan. Percakapan yang dilaporkan disimpan, dan tidak ada pihak yang dapat menghapusnya.",
+    "modBody": "Moderator tidak bisa membaca obrolan pribadi Anda. Jika Anda melaporkan sebuah pesan, salinan pesan itu dikirim kepada mereka bersama laporan Anda.",
     "locationTitle": "Lokasi",
     "locationBody": "Kami meminta lokasi Anda hanya saat Anda memilih mencari tempat di sekitar. Lokasi diteruskan ke Google Maps untuk menampilkan hasil, dan NEXTORA tidak menyimpannya."
   },
@@ -518,7 +522,7 @@
     "exported": "File data Anda sudah siap.",
     "delete": "Hapus akun saya",
     "deleteTitle": "Hapus akun Anda?",
-    "deleteBody": "Ini menghapus akun, profil, progres, postingan, balasan, dan obrolan Anda secara permanen. Tidak bisa dibatalkan. Sebagian catatan tetap disimpan: laporan dari atau tentang Anda, suara dukungan Anda, percakapan yang dilaporkan atau tempat Anda diblokir, dan permintaan Anda yang ditolak.",
+    "deleteBody": "Tindakan ini menghapus permanen akun, profil, progres, postingan, balasan, dukungan suara, dan RSVP Anda. Tidak bisa dibatalkan. Pesan yang Anda kirim tetap ada pada penerimanya dan ditampilkan sebagai dari akun yang dihapus. Laporan dari atau tentang Anda juga disimpan.",
     "deleteConfirm": "Hapus akun",
     "passwordToConfirm": "Kata sandi Anda, untuk konfirmasi"
   },
@@ -682,7 +686,8 @@
     "errBody": "Jelaskan kopdar minimal 10 karakter.",
     "errPlace": "Tambahkan tempatnya.",
     "errPast": "Jam mulai harus di masa depan.",
-    "errEnd": "Kopdar bisa berlangsung maksimal 24 jam."
+    "errEnd": "Kopdar bisa berlangsung maksimal 24 jam.",
+    "needApproval": "Hanya pemandu yang disetujui yang bisa mengadakan pertemuan. Minta tim NEXTORA untuk menyetujui Anda."
   },
   "actions": {
     "appStore": "App Store",
@@ -825,10 +830,7 @@
     "setDismissed": "Abaikan",
     "done": "Selesai. Disimpan ke log audit.",
     "typeEvent": "Acara",
-    "viewChat": "Lihat obrolan",
-    "noChat": "Tidak ada pesan antara kedua orang ini.",
-    "reporter": "Pelapor",
-    "reported": "Orang yang dilaporkan"
+    "quote": "Pesan yang dilaporkan"
   },
   "explore": {
     "title": "Jelajah emirat",

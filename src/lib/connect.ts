@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import {
   collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc,
-  updateDoc, where, writeBatch,
+  updateDoc, where, writeBatch, type QueryConstraint,
 } from 'firebase/firestore';
 import { fb } from './firebase';
 import { useAuth } from './auth';
@@ -55,24 +55,34 @@ const toMe = (p: Profile): Me => ({
   languages: p.languages, visibility: p.visibility,
 });
 
+/** Runs a directory query, then reads each profile. A block refuses that read, which hides the person. */
+async function findProfiles(cons: QueryConstraint[], skip: string[]) {
+  const { db } = need();
+  const found = await getDocs(query(collection(db, 'directory'), ...cons, limit(CAP)));
+  const docs = await Promise.all(found.docs.filter((d) => !skip.includes(d.id)).map((d) =>
+    getDoc(doc(db, 'publicProfiles', d.id)).catch((e) => {
+      if (e.code !== 'permission-denied') throw e;
+      return null;
+    })));
+  return docs.flatMap((d) => (d?.exists() ? [d] : []));
+}
+
 /**
  * Suggestions: people of the other role who share a language or my emirate,
  * capped at 200 from Firestore, scored on this device. Only visible fields are used.
  */
 export async function computeMatches(me: Profile, blocked: string[]): Promise<Match[]> {
-  const { db, uid } = need();
+  const { uid } = need();
   const wanted = me.role === 'newcomer' ? 'volunteer' : 'newcomer';
-  const pub = collection(db, 'publicProfiles');
   const langs = me.visibility.languages ? me.languages.slice(0, 10) : [];
+  const skip = [uid, ...blocked];
   const qs = [];
-  if (langs.length) qs.push(getDocs(query(pub, where('role', '==', wanted), where('languages', 'array-contains-any', langs), limit(CAP))));
-  if (me.visibility.emirate) qs.push(getDocs(query(pub, where('role', '==', wanted), where('emirate', '==', me.emirate), limit(CAP))));
-  if (!qs.length) qs.push(getDocs(query(pub, where('role', '==', wanted), limit(CAP))));
+  if (langs.length) qs.push(findProfiles([where('role', '==', wanted), where('languages', 'array-contains-any', langs)], skip));
+  if (me.visibility.emirate) qs.push(findProfiles([where('role', '==', wanted), where('emirate', '==', me.emirate)], skip));
+  if (!qs.length) qs.push(findProfiles([where('role', '==', wanted)], skip));
   const pool = new Map<string, Other>();
-  for (const snap of await Promise.all(qs)) {
-    snap.docs.forEach((d) => {
-      if (d.id !== uid && !blocked.includes(d.id)) pool.set(d.id, { uid: d.id, ...(d.data() as Omit<Other, 'uid'>) });
-    });
+  for (const docs of await Promise.all(qs)) {
+    for (const d of docs) pool.set(d.id, { uid: d.id, ...(d.data() as Omit<Other, 'uid'>) });
   }
   const people = Object.fromEntries([...pool.values()].map((p) => [p.uid, p]));
   rememberProfiles(Object.values(people) as unknown as Person[]);
@@ -81,15 +91,14 @@ export async function computeMatches(me: Profile, blocked: string[]): Promise<Ma
 
 /** Manual directory: plain filters, no scoring, no AI. */
 export async function searchDirectory(f: { role?: string; emirate?: string; interest?: string; language?: string; q?: string }, blocked: string[]) {
-  const { db, uid } = need();
+  const { uid } = need();
   const cons = [];
   if (f.role) cons.push(where('role', '==', f.role));
   if (f.emirate) cons.push(where('emirate', '==', f.emirate));
   if (f.language) cons.push(where('languages', 'array-contains', f.language));
-  const snap = await getDocs(query(collection(db, 'publicProfiles'), ...cons, limit(CAP)));
+  const docs = await findProfiles(cons, [uid, ...blocked]);
   const needle = (f.q ?? '').trim().toLowerCase();
-  const items = snap.docs
-    .filter((d) => d.id !== uid && !blocked.includes(d.id))
+  const items = docs
     .map((d) => ({ uid: d.id, ...(d.data() as PublicProfile) }))
     .filter((p) => !f.interest || (p.interests ?? []).includes(f.interest as never))
     .filter((p) => !needle || p.displayName.toLowerCase().includes(needle))
@@ -109,12 +118,6 @@ export async function setDecision(uid: string, other: string, decision: Decision
 
 export const pairId = (a: string, b: string) => [a, b].sort().join('_');
 
-/** Moderators only (the rules enforce it): what two people wrote to each other. */
-export async function getConversation(a: string, b: string): Promise<{ from: string; text: string }[]> {
-  const { db } = need();
-  const snap = await getDocs(query(collection(db, 'chats', pairId(a, b), 'messages'), orderBy('at', 'asc')));
-  return snap.docs.map((d) => ({ from: String(d.data().from), text: String(d.data().text) }));
-}
 
 export async function requestConnection(to: string, intro: string) {
   const { db, uid } = need();
@@ -165,19 +168,17 @@ export async function setReveal(id: string, on: boolean, contact?: string) {
   await b.commit();
 }
 
-export async function reportUser(target: string, reason: string, note: string, contextId?: string, targetType: 'user' | 'post' | 'reply' | 'event' = 'user') {
+export async function reportUser(
+  target: string, reason: string, note: string, contextId?: string,
+  targetType: 'user' | 'post' | 'reply' | 'event' = 'user', message?: { messageId: string; quote: string },
+) {
   const { db, uid } = need();
   tooSoon('lastReportAt', 10);
   const b = writeBatch(db);
   const ref = doc(collection(db, 'reports'));
   b.set(doc(db, 'limits', uid), { lastReportAt: serverTimestamp(), lastReportId: ref.id }, { merge: true });
-  // Reporting a person keeps your conversation with them, so moderators can still read it.
-  const chat = pairId(uid, target);
-  if (targetType === 'user' && (await getDoc(doc(db, 'connections', chat)).catch(() => null))?.exists()) {
-    b.set(doc(db, 'frozenChats', chat), { at: serverTimestamp() });
-  }
   b.set(ref, {
-    reporter: uid, targetType, target, reason, note: note.trim().slice(0, 1000), contextId: contextId ?? null,
+    reporter: uid, targetType, target, reason, note: note.trim().slice(0, 1000), contextId: contextId ?? null, ...message,
     status: 'open', assignee: null, createdAt: serverTimestamp(), slaHours: reason === 'childSafety' ? 1 : 24,
   });
   await b.commit();
@@ -222,6 +223,21 @@ export function usePublicProfiles(uids: string[]) {
     return () => { alive = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return map;
+}
+
+/** Which of these people have deleted their account. A block refuses the read, so it isn't mistaken for that. */
+export function useDeparted(uids: string[]) {
+  const [gone, setGone] = useState<string[]>([]);
+  const key = uids.join(',');
+  useEffect(() => {
+    let alive = true;
+    const s = fb();
+    if (!s) return;
+    Promise.all(uids.map((id) => getDoc(doc(s.db, 'publicProfiles', id)).then((d) => (d.exists() ? null : id), () => null)))
+      .then((list) => { if (alive) setGone(list.filter((id): id is string => !!id)); });
+    return () => { alive = false; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return gone;
 }
 
 // ---------- live data ----------

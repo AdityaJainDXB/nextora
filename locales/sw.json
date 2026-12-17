@@ -325,7 +325,11 @@
     "sharedContact": "{{name}} ameshiriki",
     "contactLabel": "Ungependa kushiriki nini?",
     "contactPlaceholder": "Kwa mfano, namba ya simu au barua pepe",
-    "reportBodyLive": "Ripoti yako inaenda kwa wasimamizi wetu. Mtu mwingine haambiwi nani alimripoti."
+    "reportBodyLive": "Ripoti yako inaenda kwa wasimamizi wetu. Mtu mwingine haambiwi nani alimripoti.",
+    "tapToReport": "Ili kuripoti ujumbe, uguse.",
+    "reportQuote": "Ujumbe unaoripotiwa",
+    "deletedAccount": "Akaunti iliyofutwa",
+    "departed": "Mtu huyu amefuta akaunti yake. Mazungumzo yanabaki kwako, na bado unaweza kuripoti ujumbe."
   },
   "replies": {
     "r1": "Karibu UAE! Nafurahi kukusaidia kutulia.",
@@ -367,11 +371,11 @@
     "aiBody": "Vipengele vya AI vimezimwa hadi uviwashe kwenye Chaguo za faragha. Kikiwa kimewashwa, ni kile tu unachochagua kukitumia (maandishi au rekodi ya sauti) kinachotumwa kupitia seva yetu kwa Google Gemini. Hatuongezi jina lako, maelezo ya mawasiliano wala soga za zamani. Majibu ya AI yanaweza kuwa na makosa, na uamuzi ni wako daima.",
     "delete": "Futa data yangu",
     "deleteConfirmTitle": "Futa data yote?",
-    "deleteConfirmBody": "Hii inafuta kabisa akaunti yako, wasifu, maendeleo, machapisho, majibu na soga. Haiwezi kutenduliwa. Baadhi ya rekodi hubaki: ripoti ulizotoa au zinazokuhusu, kura zako za kuunga mkono, mazungumzo yaliyoripotiwa au ambayo ulizuiwa, na maombi yako yaliyokataliwa.",
+    "deleteConfirmBody": "Hii inafuta kabisa akaunti, wasifu, maendeleo, machapisho, majibu, kura na uthibitisho wako wa kuhudhuria. Haiwezi kutenduliwa. Ujumbe uliotuma unabaki kwa waliopokea, ukionyeshwa kuwa umetoka kwa akaunti iliyofutwa. Ripoti ulizotoa au zinazokuhusu pia zinahifadhiwa.",
     "deleteConfirm": "Futa kila kitu",
     "deleted": "Data yako yote imefutwa.",
     "modTitle": "Wasimamizi",
-    "modBody": "Wasimamizi wetu wanaweza kusoma mazungumzo yako, kwa mfano kushughulikia ripoti. Mazungumzo yaliyoripotiwa huhifadhiwa, na hakuna upande unaoweza kuyafuta.",
+    "modBody": "Wasimamizi hawawezi kusoma mazungumzo yako ya faragha. Ukiripoti ujumbe, nakala ya ujumbe huo hutumwa kwao pamoja na ripoti yako.",
     "locationTitle": "Mahali",
     "locationBody": "Tunaomba mahali ulipo tu unapochagua kutafuta sehemu zilizo karibu nawe. Hupelekwa kwa Google Maps kuonyesha matokeo, na NEXTORA haipahifadhi."
   },
@@ -518,7 +522,7 @@
     "exported": "Faili la data yako liko tayari.",
     "delete": "Futa akaunti yangu",
     "deleteTitle": "Futa akaunti yako?",
-    "deleteBody": "Hii inafuta kabisa akaunti yako, wasifu, maendeleo, machapisho, majibu na soga. Haiwezi kutenduliwa. Baadhi ya rekodi hubaki: ripoti ulizotoa au zinazokuhusu, kura zako za kuunga mkono, mazungumzo yaliyoripotiwa au ambayo ulizuiwa, na maombi yako yaliyokataliwa.",
+    "deleteBody": "Hii inafuta kabisa akaunti, wasifu, maendeleo, machapisho, majibu, kura na uthibitisho wako wa kuhudhuria. Haiwezi kutenduliwa. Ujumbe uliotuma unabaki kwa waliopokea, ukionyeshwa kuwa umetoka kwa akaunti iliyofutwa. Ripoti ulizotoa au zinazokuhusu pia zinahifadhiwa.",
     "deleteConfirm": "Futa akaunti",
     "passwordToConfirm": "Nenosiri lako, kuthibitisha"
   },
@@ -682,7 +686,8 @@
     "errBody": "Eleza mkutano kwa angalau herufi 10.",
     "errPlace": "Ongeza mahali.",
     "errPast": "Saa ya kuanza lazima iwe ya baadaye.",
-    "errEnd": "Mkutano unaweza kudumu hadi saa 24."
+    "errEnd": "Mkutano unaweza kudumu hadi saa 24.",
+    "needApproval": "Waelekezi walioidhinishwa pekee ndio wanaoweza kuandaa mikutano. Iombe timu ya NEXTORA ikuidhinishe."
   },
   "actions": {
     "appStore": "App Store",
@@ -825,10 +830,7 @@
     "setDismissed": "Tupilia mbali",
     "done": "Imekamilika. Imehifadhiwa kwenye kumbukumbu ya ukaguzi.",
     "typeEvent": "Tukio",
-    "viewChat": "Tazama soga",
-    "noChat": "Hakuna ujumbe kati ya watu hawa wawili.",
-    "reporter": "Aliyeripoti",
-    "reported": "Aliyeripotiwa"
+    "quote": "Ujumbe ulioripotiwa"
   },
   "explore": {
     "title": "Gundua emirate",

@@ -95,10 +95,11 @@ describe('public profile mirrors visible private fields', () => {
   it('cannot write someone else\'s public profile', async () => {
     await assertFails(setDoc(doc(as('alice'), 'publicProfiles/bob'), { displayName: 'x', role: 'volunteer', persona: 'family', isTeam: false, updatedAt: serverTimestamp() }));
   });
-  it('listing needs a verified email and a limit', async () => {
-    await assertSucceeds(getDocs(query(collection(as('alice'), 'publicProfiles'), limit(50))));
-    await assertFails(getDocs(collection(as('alice'), 'publicProfiles')));
-    await assertFails(getDocs(query(collection(as('alice', { email_verified: false }), 'publicProfiles'), limit(50))));
+  it('searching needs a verified email and a limit, and profiles are never listed', async () => {
+    await assertSucceeds(getDocs(query(collection(as('alice'), 'directory'), limit(50))));
+    await assertFails(getDocs(collection(as('alice'), 'directory')));
+    await assertFails(getDocs(query(collection(as('alice', { email_verified: false }), 'directory'), limit(50))));
+    await assertFails(getDocs(query(collection(as('alice'), 'publicProfiles'), limit(50))));
   });
   it('a blocked person cannot open your profile', async () => {
     await seed((f) => setDoc(doc(f, 'blocks/bob/blocked/alice'), { uid: 'alice', at: new Date() }));

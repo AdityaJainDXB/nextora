@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { onIdTokenChanged, signOut, type User } from 'firebase/auth';
 import { fb } from './firebase';
-import { hasAccountDoc, loadProfile, signedInByLink } from './account';
+import { canHost, hasAccountDoc, loadProfile, signedInByLink } from './account';
 import { useStore } from '../store/AppStore';
 
 /**
@@ -90,4 +90,14 @@ export function useNeedsPassword() {
     if (user) signedInByLink(user.uid).then(setByLink);
   }, [user]);
   return !byLink && !!user?.providerData.some((p) => p.providerId === 'password');
+}
+
+/** Whether this person is approved to host meetups. */
+export function useCanHost() {
+  const { user } = useAuth();
+  const [approved, setApproved] = useState<boolean>();
+  useEffect(() => {
+    if (user) canHost(user.uid).then(setApproved);
+  }, [user]);
+  return approved;
 }

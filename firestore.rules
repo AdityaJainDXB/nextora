@@ -17,7 +17,7 @@ service cloud.firestore {
     // Roles live in roles/{uid}, set by a person in the Firebase console.
     function roleOf(uid) {
       return exists(/databases/$(database)/documents/roles/$(uid))
-        ? get(/databases/$(database)/documents/roles/$(uid)).data.role : 'none';
+        ? get(/databases/$(database)/documents/roles/$(uid)).data.get('role', 'none') : 'none';
     }
     function isMod() { return signedIn() && roleOf(request.auth.uid) in ['moderator', 'admin']; }
     function blockedEitherWay(a, b) {
@@ -142,7 +142,7 @@ service cloud.firestore {
     match /publicProfiles/{uid} {
       allow get: if isUser(uid) || (verified() && !blockedEitherWay(request.auth.uid, uid));
       // Listing (matching, directory) needs a verified email; blocks are applied on contact.
-      allow list: if verified() && request.query.limit <= 200;
+      allow list: if false; // search goes through directory/
       allow create, update: if isUser(uid) && hasAccount(uid)
         && onlyKeys(['displayName', 'role', 'persona', 'isTeam', 'emirate', 'neighbourhood',
                      'interests', 'family', 'languages', 'updatedAt'])
@@ -157,6 +157,21 @@ service cloud.firestore {
     }
 
     // ---------- matching decisions ----------
+    // Says only enough to search on. Names and details are read one profile at a time, which a
+    // block refuses; a list can't be filtered per person.
+    function mirrorsProfile(uid) {
+      let p = getAfter(/databases/$(database)/documents/publicProfiles/$(uid)).data;
+      return request.resource.data.role == p.role
+        && request.resource.data.get('emirate', null) == p.get('emirate', null)
+        && request.resource.data.get('languages', null) == p.get('languages', null);
+    }
+    match /directory/{uid} {
+      allow get: if isUser(uid);
+      allow list: if verified() && request.query.limit <= 200;
+      allow create, update: if isUser(uid) && onlyKeys(['role', 'emirate', 'languages']) && mirrorsProfile(uid);
+      allow delete: if isUser(uid);
+    }
+
     match /matchDecisions/{uid}/items/{other} {
       allow read, delete: if isUser(uid);
       allow create, update: if isUser(uid) && other != uid
@@ -174,17 +189,10 @@ service cloud.firestore {
     }
 
     // ---------- connections, contact reveal, chat ----------
-    function frozen(cid) { return exists(/databases/$(database)/documents/frozenChats/$(cid)); }
     function conn(cid) { return get(/databases/$(database)/documents/connections/$(cid)).data; }
     function isMember(cid) { return signedIn() && request.auth.uid in conn(cid).members; }
-    // Someone who has been blocked can't erase anything in that conversation. The earlier block
-    // decides, so blocking back doesn't take that right from the person who blocked first.
-    function notBlockedBy(members) {
-      let other = members[0] == request.auth.uid ? members[1] : members[0];
-      let theirs = /databases/$(database)/documents/blocks/$(other)/blocked/$(request.auth.uid);
-      let mine = /databases/$(database)/documents/blocks/$(request.auth.uid)/blocked/$(other);
-      return !exists(theirs) || (exists(mine) && get(mine).data.at < get(theirs).data.at);
-    }
+    function otherMember(members) { return members[0] == request.auth.uid ? members[1] : members[0]; }
+    function hasLeft(members) { return !exists(/databases/$(database)/documents/users/$(otherMember(members))); }
 
     match /connections/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
@@ -223,9 +231,11 @@ service cloud.firestore {
         // A new message bumps the time.
         || (resource.data.status == 'connected' && changedOnly(['updatedAt']) && request.resource.data.updatedAt == request.time)
       );
-      // Account deletion. A declined request stays, so its sender can't simply send it again.
-      allow delete: if signedIn() && request.auth.uid in resource.data.members && notBlockedBy(resource.data.members)
-        && !frozen(cid) && !(resource.data.status == 'declined' && resource.data.from == request.auth.uid);
+      // You can drop a request sent to you, or one you received and declined. Anything else
+      // stays until the other person has deleted their account.
+      allow delete: if signedIn() && request.auth.uid in resource.data.members && (
+        hasLeft(resource.data.members)
+        || (resource.data.status in ['pending', 'declined'] && resource.data.to == request.auth.uid));
 
       // Contact details: your own always; the other person's only when BOTH revealed.
       match /contact/{owner} {
@@ -236,12 +246,12 @@ service cloud.firestore {
         allow create, update: if isUser(owner) && isMember(cid)
           && onlyKeys(['text', 'at']) && str(request.resource.data.text, 1, 200)
           && request.resource.data.at == request.time;
-        allow delete: if isUser(owner) || (isMember(cid) && notBlockedBy(conn(cid).members) && !frozen(cid));
+        allow delete: if isUser(owner) || (isMember(cid) && hasLeft(conn(cid).members));
       }
     }
 
     match /chats/{cid}/messages/{mid} {
-      allow read: if isMod() || (verified() && isMember(cid));
+      allow read: if verified() && isMember(cid);
       allow create: if verified() && isMember(cid)
         && conn(cid).status == 'connected'
         && onlyKeys(['from', 'text', 'at'])
@@ -249,32 +259,25 @@ service cloud.firestore {
         && str(request.resource.data.text, 1, 1000) && safeText(request.resource.data.text)
         && request.resource.data.at == request.time
         && !blockedEitherWay(conn(cid).members[0], conn(cid).members[1])
+        && !hasLeft(conn(cid).members)
         && stamped('lastMessageAt', 'lastMessageId', cid + '/' + mid);
       allow update: if false;
-      allow delete: if isMember(cid) && notBlockedBy(conn(cid).members) && !frozen(cid); // account deletion
+      allow delete: if isMember(cid) && hasLeft(conn(cid).members); // clearing up after both
     }
 
-    // A reported conversation is kept as evidence. Members can't read this, so the other
-    // person isn't told they were reported.
-    // Only together with a new report about the other person in that conversation.
-    function reportsOtherMember(cid) {
-      let id = getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastReportId;
-      let report = getAfter(/databases/$(database)/documents/reports/$(id)).data;
-      return report.createdAt == request.time && report.reporter == request.auth.uid
-        && report.targetType == 'user' && report.target != request.auth.uid && report.target in conn(cid).members;
+    function quoted(r) {
+      let chat = get(/databases/$(database)/documents/connections/$(r.contextId)).data;
+      return r.targetType == 'user' && r.target != request.auth.uid && request.auth.uid in chat.members
+        && ((r.messageId == 'intro' && chat.from == r.target && chat.intro == r.quote)
+          || (r.messageId != 'intro'
+            && get(/databases/$(database)/documents/chats/$(r.contextId)/messages/$(r.messageId)).data.from == r.target
+            && get(/databases/$(database)/documents/chats/$(r.contextId)/messages/$(r.messageId)).data.text == r.quote));
     }
-    match /frozenChats/{cid} {
-      allow read: if isMod();
-      allow create, update: if verified() && isMember(cid) && reportsOtherMember(cid)
-        && onlyKeys(['at']) && request.resource.data.at == request.time;
-      allow delete: if false;
-    }
-
-    // ---------- reports and moderation ----------
     match /reports/{id} {
       // No account needed, so reporting stays open to anyone with a verified email.
       allow create: if emailVerified()
-        && onlyKeys(['reporter', 'targetType', 'target', 'reason', 'note', 'contextId', 'status', 'assignee', 'createdAt', 'slaHours'])
+        && onlyKeys(['reporter', 'targetType', 'target', 'reason', 'note', 'contextId', 'messageId', 'quote', 'status', 'assignee', 'createdAt', 'slaHours'])
+        && (!request.resource.data.keys().hasAny(['messageId', 'quote']) || quoted(request.resource.data))
         && request.resource.data.reporter == request.auth.uid
         && request.resource.data.targetType in ['user', 'post', 'reply', 'event']
         && str(request.resource.data.target, 1, 128)
@@ -435,7 +438,8 @@ service cloud.firestore {
         allow read: if isUser(uid) || isMod(); // moderators list votes to remove sample posts
         // One vote per person: a second create is an update, which is denied.
         allow create: if verified() && isUser(uid)
-          && onlyKeys(['at']) && request.resource.data.at == request.time
+          && onlyKeys(['at', 'uid']) && request.resource.data.at == request.time
+          && request.resource.data.get('uid', request.auth.uid) == request.auth.uid
           && getAfter(forumPost(pid)).data.upvotes == get(forumPost(pid)).data.upvotes + 1;
         allow update: if false;
         allow delete: if (isUser(uid)
@@ -453,9 +457,9 @@ service cloud.firestore {
     }
 
     // ---------- community events (meetups hosted by guides) ----------
-    function isGuide() {
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid)/private/profile)
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)/private/profile).data.role == 'volunteer';
+    function isHost() {
+      return exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.get('host', false) == true;
     }
     function eventFieldsOk(d) {
       return str(d.title, 5, 100) && safeText(d.title)
@@ -472,7 +476,7 @@ service cloud.firestore {
         && (resource.data.hidden == false || resource.data.hostUid == request.auth.uid || isMod());
       allow list: if verified() && request.query.limit <= 100
         && (resource.data.hidden == false || resource.data.hostUid == request.auth.uid || isMod());
-      allow create: if verified() && (isGuide() || isMod())
+      allow create: if verified() && (isHost() || isMod())
         && onlyKeys(['hostUid', 'hostName', 'title', 'body', 'place', 'emirate', 'language', 'startsAt', 'endsAt',
                      'capacity', 'status', 'hidden', 'isSample', 'createdAt', 'updatedAt'])
         && request.resource.data.hostUid == request.auth.uid
@@ -505,7 +509,8 @@ service cloud.firestore {
         allow list: if signedIn() && get(/databases/$(database)/documents/events/$(eid)).data.hostUid == request.auth.uid;
         allow create, update: if isUser(uid) && verified()
           && get(/databases/$(database)/documents/events/$(eid)).data.status == 'scheduled'
-          && onlyKeys(['status', 'at'])
+          && onlyKeys(['status', 'at', 'uid'])
+          && request.resource.data.get('uid', uid) == uid
           && request.resource.data.status in ['going', 'maybe', 'notNow']
           && request.resource.data.at == request.time;
         allow delete: if isUser(uid) || (signedIn() && get(/databases/$(database)/documents/events/$(eid)).data.hostUid == request.auth.uid);
@@ -515,6 +520,12 @@ service cloud.firestore {
     // Lets people find their own replies to remove them with their account.
     match /{path=**}/replies/{rid} {
       allow read: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
+    match /{path=**}/votes/{voteId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /{path=**}/rsvps/{rsvpId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Everything else is closed.

@@ -12,7 +12,7 @@ import { useLang } from '../../lib/lang';
 import { useAuth } from '../../lib/auth';
 import {
   block, connectErrorKey, reportUser, sendMessage, setReveal,
-  useConnection, useMessages, usePublicProfiles, useRevealedContact,
+  useConnection, useDeparted, useMessages, usePublicProfiles, useRevealedContact,
 } from '../../lib/connect';
 
 const REASONS = ['harassment', 'scam', 'impersonation', 'childSafety', 'hate', 'other'] as const;
@@ -27,8 +27,10 @@ export default function Chat() {
   const me = user?.uid ?? '';
   const other = c?.members.find((m) => m !== me);
   const people = usePublicProfiles(other ? [other] : []);
-  const name = (other && people[other]?.displayName) || '…';
+  const gone = useDeparted(other ? [other] : []).length > 0;
+  const name = gone ? t('chat.deletedAccount') : (other && people[other]?.displayName) || '…';
   const connected = c?.status === 'connected';
+  const open = connected && !gone;
   const msgs = useMessages(id, !!c && (connected || c.status === 'blocked'));
   // Wait for the mutual reveal write to reach Firestore before subscribing to
   // the other person's contact doc; rules evaluate the committed connection.
@@ -41,6 +43,7 @@ export default function Chat() {
   const [contact, setContact] = useState('');
   const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null);
   const [note, setNote] = useState('');
+  const [quoted, setQuoted] = useState<{ messageId: string; quote: string } | null>(null);
   const [toast, showToast] = useToast();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/chats'));
@@ -52,9 +55,28 @@ export default function Chat() {
 
   const send = async () => {
     const v = text.trim();
-    if (!v || !connected) return;
+    if (!v || !open) return;
     setSending(true);
     try { await sendMessage(id, v); setText(''); } catch (e) { fail(e); } finally { setSending(false); }
+  };
+
+  const report = (message: typeof quoted) => { setQuoted(message); setSheet('report'); };
+  /** Their words can be tapped to report them; a moderator sees only that one message. */
+  const bubble = (messageId: string, body: string, from: string, label?: string) => {
+    const mine = from === me;
+    const color = mine ? colors.textOnDark : colors.text;
+    const content = (
+      <>
+        {label ? <T v="tiny" w="semibold" color={mine ? colors.textOnDark : colors.textMuted}>{label}</T> : null}
+        <T color={color}>{body}</T>
+      </>
+    );
+    return mine
+      ? <View key={messageId} style={[styles.bubble, styles.mine]}>{content}</View>
+      : (
+        <Pressable key={messageId} accessibilityRole="button" accessibilityHint={t('chat.tapToReport')}
+          onPress={() => report({ messageId, quote: body })} style={[styles.bubble, styles.theirs]}>{content}</Pressable>
+      );
   };
 
   return (
@@ -66,7 +88,7 @@ export default function Chat() {
           <IconButton icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={t('common.back')} onPress={back} />
           <Avatar initials={name.slice(0, 1).toUpperCase()} size={36} hue={people[other]?.role === 'volunteer' ? 'clay' : 'ink'} />
           <T w="semibold" style={{ flex: 1 }} numberOfLines={1}>{name}</T>
-          <IconButton icon="flag-outline" label={t('chat.report')} onPress={() => setSheet('report')} />
+          <IconButton icon="flag-outline" label={t('chat.report')} onPress={() => report(null)} />
           <IconButton icon="ban-outline" label={t('chat.block')} onPress={() => setSheet('block')} color={colors.danger} />
         </Row>
 
@@ -74,21 +96,15 @@ export default function Chat() {
           <ScrollView ref={scroll} contentContainerStyle={{ padding: space.md, gap: space.sm }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
             <Row gap={space.xs} style={{ alignSelf: 'center', alignItems: 'flex-start' }}>
               <Ionicons name="lock-closed-outline" size={14} color={colors.accentText} />
-              <T v="tiny" color={colors.textMuted} style={{ flex: 1 }}>{t('chat.displayNames')}</T>
+              <T v="tiny" color={colors.textMuted} style={{ flex: 1 }}>{t('chat.displayNames')} {t('chat.tapToReport')}</T>
             </Row>
-            <View style={[styles.bubble, c.from === me ? styles.mine : styles.theirs]}>
-              <T v="tiny" w="semibold" color={c.from === me ? colors.textOnDark : colors.textMuted}>{t('chat.introLabel')}</T>
-              <T color={c.from === me ? colors.textOnDark : colors.text}>{c.intro}</T>
-            </View>
+            {bubble('intro', c.intro, c.from, t('chat.introLabel'))}
             {c.status === 'pending' ? <T v="small" center color={colors.textMuted}>{c.from === me ? t('chat.pending', { name }) : t('chat.incoming', { name })}</T> : null}
             {c.status === 'declined' || c.status === 'blocked' ? <T v="small" center color={colors.textMuted}>{t('chat.closed')}</T> : null}
-            {(msgs.data ?? []).map((m) => (
-              <View key={m.id} style={[styles.bubble, m.from === me ? styles.mine : styles.theirs]}>
-                <T color={m.from === me ? colors.textOnDark : colors.text}>{m.text}</T>
-              </View>
-            ))}
+            {(msgs.data ?? []).map((m) => bubble(m.id, m.text, m.from))}
+            {gone ? <T v="small" center color={colors.textMuted}>{t('chat.departed')}</T> : null}
 
-            {connected ? (
+            {open ? (
               <View style={styles.share}>
                 <Row gap={space.xs} style={{ alignItems: 'flex-start' }}>
                   <Ionicons name="shield-checkmark-outline" size={18} color={colors.accentText} />
@@ -112,7 +128,7 @@ export default function Chat() {
             <TextInput
               value={text}
               onChangeText={setText}
-              editable={connected}
+              editable={open}
               placeholder={t('chat.placeholder')}
               placeholderTextColor={colors.textMuted}
               accessibilityLabel={t('chat.placeholder')}
@@ -123,11 +139,11 @@ export default function Chat() {
             />
             <Pressable
               onPress={send}
-              disabled={!text.trim() || !connected || sending}
+              disabled={!text.trim() || !open || sending}
               accessibilityRole="button"
               accessibilityLabel={t('chat.send')}
-              aria-disabled={!text.trim() || !connected || sending}
-              style={[styles.sendBtn, (!text.trim() || !connected || sending) && { backgroundColor: colors.disabled }]}
+              aria-disabled={!text.trim() || !open || sending}
+              style={[styles.sendBtn, (!text.trim() || !open || sending) && { backgroundColor: colors.disabled }]}
             >
               <Ionicons name="send" size={18} color={colors.textOnDark} style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
             </Pressable>
@@ -146,10 +162,16 @@ export default function Chat() {
       <Sheet visible={sheet === 'report'} onClose={() => setSheet(null)} title={t('chat.reportTitle', { name })}>
         <View style={{ gap: space.md }}>
           <T color={colors.textMuted}>{t('chat.reportBodyLive')}</T>
+          {quoted ? (
+            <View style={[styles.bubble, styles.theirs]}>
+              <T v="tiny" w="semibold" color={colors.textMuted}>{t('chat.reportQuote')}</T>
+              <T>{quoted.quote}</T>
+            </View>
+          ) : null}
           <Row wrap>{REASONS.map((r) => <Chip key={r} label={t(`report.${r}`)} selected={reason === r} onPress={() => setReason(r)} />)}</Row>
           <Field label={t('chat.reportReason')} value={note} onChangeText={setNote} multiline maxLength={1000} style={{ minHeight: 88 }} />
           <Button label={t('chat.report')} icon="flag-outline" disabled={!reason}
-            onPress={() => reportUser(other, reason!, note, id).then(() => { setSheet(null); setNote(''); setReason(null); showToast(t('chat.reportSaved')); }).catch(fail)} />
+            onPress={() => reportUser(other, reason!, note, id, 'user', quoted ?? undefined).then(() => { setSheet(null); setNote(''); setReason(null); showToast(t('chat.reportSaved')); }).catch(fail)} />
         </View>
       </Sheet>
       <Sheet visible={sheet === 'block'} onClose={() => setSheet(null)} title={t('chat.blockTitle', { name })}>

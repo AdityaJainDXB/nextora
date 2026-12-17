@@ -3,12 +3,12 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, setDoc, type Firestore } from 'firebase/firestore';
-import { block, reportUser, requestConnection, respondConnection, sendMessage, setReveal } from '../src/lib/connect';
-import { addReply, createPost } from '../src/lib/forum';
-import { hostEvent } from '../src/lib/events';
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, type Firestore } from 'firebase/firestore';
+import { block, reportUser, requestConnection, respondConnection, searchDirectory, sendMessage, setReveal } from '../src/lib/connect';
+import { addReply, createPost, setUpvote } from '../src/lib/forum';
+import { hostEvent, rsvp } from '../src/lib/events';
 import { reauthenticateWithCredential } from 'firebase/auth';
-import { deleteMyAccount, reportTranslation } from '../src/lib/account';
+import { deleteMyAccount, loadProfile, reportTranslation } from '../src/lib/account';
 
 const session = vi.hoisted(() => ({ db: null as unknown, uid: '' }));
 vi.mock('../src/lib/firebase', () => ({ fb: () => ({ db: session.db, auth: { currentUser: {
@@ -56,7 +56,9 @@ beforeEach(async () => {
       await setDoc(doc(f, `users/${uid}`), { language: 'en' });
       await setDoc(doc(f, `users/${uid}/private/profile`), { displayName: uid, role });
       await setDoc(doc(f, `publicProfiles/${uid}`), { displayName: uid, role });
+      await setDoc(doc(f, `directory/${uid}`), { role });
     }
+    await setDoc(doc(f, 'roles/ana'), { host: true });
   });
 });
 
@@ -87,13 +89,6 @@ describe('the app can still write under the rules', () => {
     await chat();
     expect(await messages()).toEqual(['ana', 'ben']);
   });
-  it('deletes an account and its conversations', async () => {
-    await chat();
-    await deleteMyAccount('secret1');
-    expect(await messages()).toEqual([]);
-    expect(await read('connections/ana_ben')).toBe(false);
-    expect(await read('users/ana/private/profile')).toBe(false);
-  });
   it('empties my posts and replies and removes my RSVPs, saves and stamp ids', async () => {
     signIn('ben');
     const other = await createPost({ displayName: 'ben', topic: 'housing', emirate: 'dubai', language: 'en', title: 'Where to start?', body: 'Ask here.' });
@@ -118,46 +113,96 @@ describe('the app can still write under the rules', () => {
       expect(await read(path)).toBe(false);
     }
   });
-  it('keeps a reported conversation', async () => {
-    await chat();
-    signIn('ben');
-    await reportUser('ana', 'harassment', 'note');
-    signIn('ana');
-    await deleteMyAccount('secret1');
+  const kept = async () => {
     expect(await messages()).toEqual(['ana', 'ben']);
     expect(await read('connections/ana_ben')).toBe(true);
+  };
+  it('keeps what I sent for the other person, until they leave too', async () => {
+    await chat();
+    await deleteMyAccount('secret1');
+    await kept();
+    expect(await read('connections/ana_ben/contact/ben')).toBe(true);
     expect(await read('users/ana/private/profile')).toBe(false);
+    expect(await read('directory/ana')).toBe(false);
+    signIn('ben');
+    await deleteMyAccount('secret1');
+    expect(await messages()).toEqual([]);
+    expect(await read('connections/ana_ben')).toBe(false);
+    expect(await read('connections/ana_ben/contact/ben')).toBe(false);
   });
   it('removes nothing when the password is wrong, even just after signing in', async () => {
     await chat();
     vi.mocked(reauthenticateWithCredential).mockRejectedValueOnce(new Error('wrong password'));
     await expect(deleteMyAccount('wrong-password')).rejects.toThrow('wrong password');
-    expect(await messages()).toEqual(['ana', 'ben']);
+    await kept();
     expect(await read('users/ana/private/profile')).toBe(true);
   });
-  it('deletes a blocked account but leaves the conversation', async () => {
-    await chat();
-    signIn('ben');
-    await block('ben', 'ana');
-    signIn('ana');
-    await deleteMyAccount('secret1');
-    expect(await messages()).toEqual(['ana', 'ben']);
-    expect(await read('connections/ana_ben')).toBe(true);
-    expect(await read('connections/ana_ben/contact/ben')).toBe(true);
-    expect(await read('users/ana/private/profile')).toBe(false);
-    expect(await read('publicProfiles/ana')).toBe(false);
-  });
-  it('blocking back does not stop the first blocker deleting', async () => {
+  it('still clears everything when both had blocked each other', async () => {
     await chat();
     signIn('ben');
     await block('ben', 'ana');
     signIn('ana');
     await block('ana', 'ben');
     await deleteMyAccount('secret1');
-    expect(await messages()).toEqual(['ana', 'ben']);
+    await kept();
     signIn('ben');
     await deleteMyAccount('secret1');
     expect(await messages()).toEqual([]);
     expect(await read('connections/ana_ben')).toBe(false);
+  });
+  it.each([['ana', true], ['ben', false]])('a request from ana, after %s deletes their account, stays: %s', async (leaver, stays) => {
+    signIn('ana');
+    await requestConnection('ben', 'Hello, happy to help.');
+    signIn(leaver);
+    await deleteMyAccount('secret1');
+    expect(await read('connections/ana_ben')).toBe(stays);
+  });
+  it('quotes one of their messages in a report', async () => {
+    await chat();
+    let messageId = '';
+    await seed(async (f) => {
+      messageId = (await getDocs(collection(f, 'chats/ana_ben/messages'))).docs.find((d) => d.data().from === 'ana')!.id;
+    });
+    signIn('ben');
+    await reportUser('ana', 'harassment', '', 'ana_ben', 'user', { messageId, quote: 'Any time' });
+    await seed(async (f) => { expect((await getDocs(collection(f, 'reports'))).docs[0].data().quote).toBe('Any time'); });
+  });
+  it('removes my upvotes and RSVPs, on hidden things too', async () => {
+    signIn('ben');
+    const post = () => createPost({ displayName: 'ben', topic: 'housing', emirate: 'dubai', language: 'en', title: 'Where to start?', body: 'Ask here.' });
+    const tagged = await post();
+    const older = { id: 'older' };
+    await seed(async (f) => {
+      await setDoc(doc(f, 'forumPosts/older'), { authorUid: 'ben', hidden: false, deleted: false });
+      await setDoc(doc(f, 'events/e1'), { hostUid: 'ben', hidden: false, status: 'scheduled' });
+      await setDoc(doc(f, `forumPosts/${older.id}/votes/ana`), { at: new Date() });
+      await setDoc(doc(f, `forumPosts/${older.id}`), { upvotes: 1 }, { merge: true });
+    });
+    signIn('ana');
+    await setUpvote(tagged.id, true);
+    await rsvp('e1', 'going');
+    await seed(async (f) => {
+      await setDoc(doc(f, `forumPosts/${tagged.id}`), { hidden: true }, { merge: true });
+      await setDoc(doc(f, 'events/e1'), { hidden: true }, { merge: true });
+    });
+    await deleteMyAccount('secret1');
+    for (const path of [`forumPosts/${tagged.id}/votes/ana`, `forumPosts/${older.id}/votes/ana`, 'events/e1/rsvps/ana']) {
+      expect(await read(path)).toBe(false);
+    }
+    await seed(async (f) => {
+      for (const id of [tagged.id, older.id]) expect((await getDoc(doc(f, `forumPosts/${id}`))).data()!.upvotes).toBe(0);
+    });
+  });
+  it('leaves people who blocked me out of the directory', async () => {
+    signIn('ana');
+    expect((await searchDirectory({}, [])).items.map((p) => p.uid)).toEqual(['ben']);
+    await seed((f) => setDoc(doc(f, 'blocks/ben/blocked/ana'), { uid: 'ana' }));
+    expect((await searchDirectory({}, [])).items).toEqual([]);
+  });
+  it('adds an older profile to the directory at sign-in', async () => {
+    signIn('ana');
+    await seed((f) => deleteDoc(doc(f, 'directory/ana')));
+    await loadProfile('ana');
+    expect(await read('directory/ana')).toBe(true);
   });
 });
