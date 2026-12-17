@@ -46,7 +46,8 @@ service cloud.firestore {
     match /limits/{uid} {
       allow read, delete: if isUser(uid);
       allow create, update: if isUser(uid)
-        && onlyKeys(['lastRequestAt', 'lastMessageAt', 'lastPostAt', 'lastReplyAt', 'lastReportAt', 'lastEventAt'])
+        && onlyKeys(['lastRequestAt', 'lastMessageAt', 'lastPostAt', 'lastReplyAt', 'lastReportAt', 'lastEventAt',
+                     'lastRequestId', 'lastMessageId', 'lastPostId', 'lastReplyId', 'lastReportId', 'lastEventId'])
         && stepOk('lastEventAt', 300) && stepOk('lastRequestAt', 30) && stepOk('lastMessageAt', 1) && stepOk('lastPostAt', 60)
         && stepOk('lastReplyAt', 10) && stepOk('lastReportAt', 10);
     }
