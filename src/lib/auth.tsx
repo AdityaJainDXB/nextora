@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { onIdTokenChanged, signOut, type User } from 'firebase/auth';
 import { fb } from './firebase';
-import { hasAccountDoc, loadProfile } from './account';
+import { hasAccountDoc, loadProfile, signedInByLink } from './account';
 import { useStore } from '../store/AppStore';
 
 /**
@@ -81,3 +81,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useAuth = () => useContext(Ctx);
+
+/** Whether deleting the account should ask for a password. */
+export function useNeedsPassword() {
+  const { user } = useAuth();
+  const [byLink, setByLink] = useState(false);
+  useEffect(() => {
+    if (user) signedInByLink(user.uid).then(setByLink);
+  }, [user]);
+  return !byLink && !!user?.providerData.some((p) => p.providerId === 'password');
+}

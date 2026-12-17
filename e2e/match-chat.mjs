@@ -129,9 +129,10 @@ try {
   const gone = await until(async () => !(await users()).some((u) => u.localId === gUid), 20000);
   check('guide auth user deleted', gone);
   check('guide docs deleted (users, private, publicProfiles)', !(await getDocRaw(`users/${gUid}`)) && !(await getDocRaw(`users/${gUid}/private/profile`)) && !(await getDocRaw(`publicProfiles/${gUid}`)));
-  check('deleting an account removes its connections and all messages', (await list('connections')).length === 0 && (await list(`chats/${cid}/messages`)).length === 0, `connections=${(await list('connections')).length} messages=${(await list(`chats/${cid}/messages`)).length}`);
-  const leftover = await list(`connections/${cid}/contact`);
-  check('contact reveal docs removed', leftover.length === 0, leftover.map((d) => d.name.split('/').pop()).join(','));
+  // The guide reported the newcomer and was then blocked, so the conversation is evidence.
+  check('a reported conversation outlives the account', (await list('connections')).length === 1 && (await list(`chats/${cid}/messages`)).length === 2, `connections=${(await list('connections')).length} messages=${(await list(`chats/${cid}/messages`)).length}`);
+  const leftover = (await list(`connections/${cid}/contact`)).map((d) => d.name.split('/').pop());
+  check('my own contact details are removed', !leftover.includes(gUid), leftover.join(','));
   await G.screenshot({ path: `${OUT}match-5-after-delete.png` });
 } catch (e) {
   check('script error', false, e.message.split('\n')[0]);

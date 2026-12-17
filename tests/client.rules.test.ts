@@ -7,6 +7,7 @@ import { collection, doc, getDoc, getDocs, setDoc, type Firestore } from 'fireba
 import { block, reportUser, requestConnection, respondConnection, sendMessage, setReveal } from '../src/lib/connect';
 import { addReply, createPost } from '../src/lib/forum';
 import { hostEvent } from '../src/lib/events';
+import { reauthenticateWithCredential } from 'firebase/auth';
 import { deleteMyAccount, reportTranslation } from '../src/lib/account';
 
 const session = vi.hoisted(() => ({ db: null as unknown, uid: '' }));
@@ -126,6 +127,13 @@ describe('the app can still write under the rules', () => {
     expect(await messages()).toEqual(['ana', 'ben']);
     expect(await read('connections/ana_ben')).toBe(true);
     expect(await read('users/ana/private/profile')).toBe(false);
+  });
+  it('removes nothing when the password is wrong, even just after signing in', async () => {
+    await chat();
+    vi.mocked(reauthenticateWithCredential).mockRejectedValueOnce(new Error('wrong password'));
+    await expect(deleteMyAccount('wrong-password')).rejects.toThrow('wrong password');
+    expect(await messages()).toEqual(['ana', 'ben']);
+    expect(await read('users/ana/private/profile')).toBe(true);
   });
   it('deletes a blocked account but leaves the conversation', async () => {
     await chat();

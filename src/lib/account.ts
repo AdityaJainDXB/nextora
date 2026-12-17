@@ -74,13 +74,16 @@ export async function signUpWithEmail(email: string, password: string, language:
   const { auth } = need();
   const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
   await createAccountDoc(cred.user.uid, language);
+  await AsyncStorage.removeItem(LINK_KEY);
   await sendEmailVerification(cred.user);
   return cred.user;
 }
 
 export async function signInWithEmail(email: string, password: string) {
   const { auth } = need();
-  return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
+  const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+  await AsyncStorage.removeItem(LINK_KEY);
+  return user;
 }
 
 export async function sendReset(email: string) {
@@ -182,6 +185,7 @@ export async function completeEmailLink(href: string, typedEmail?: string) {
   if (!email) return null; // ask the person to type the email they used
   const cred = await signInWithEmailLink(auth, email, href);
   await AsyncStorage.removeItem(EMAIL_KEY);
+  await AsyncStorage.setItem(LINK_KEY, cred.user.uid);
   return cred.user;
 }
 
@@ -238,20 +242,24 @@ export async function exportMyData(): Promise<void> {
   }
 }
 
-/** Accounts that have a password field to show on the delete screens. */
-export const hasPassword = (u: User | null) => !!u?.providerData.some((p) => p.providerId === 'password');
+// Firebase reports email-link accounts as password ones, so remember who signed in by link.
+const LINK_KEY = 'nextora.emailLinkUid';
+export const signedInByLink = async (uid: string) => (await AsyncStorage.getItem(LINK_KEY)) === uid;
 
 /**
- * Proves it's still the same person before anything is removed. A sign-in from the last five minutes
- * counts; email-link accounts have no password, so for them that is the only way.
+ * Proves it's still the same person before anything is removed. A typed password is always checked.
+ * Without one, a sign-in from the last five minutes counts; email-link accounts have no other way.
  */
 async function confirmIdentity(u: User, password: string) {
+  if (password) {
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
+    return;
+  }
   const { authTime } = await u.getIdTokenResult();
   if (Date.now() - Date.parse(authTime) < 5 * 60_000) return;
   const provider = u.providerData[0]?.providerId;
   if (provider === 'google.com') await reauthenticateWithPopup(u, new GoogleAuthProvider());
   else if (provider === 'apple.com') await reauthenticateWithPopup(u, new OAuthProvider('apple.com'));
-  else if (password) await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
   else throw Object.assign(new Error('sign in again'), { code: 'auth/requires-recent-login' });
 }
 
