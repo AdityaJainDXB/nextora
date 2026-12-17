@@ -2,6 +2,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword, connectAuthEmulator, reload, sendEmailVerification } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
 import { Timestamp, doc, setDoc } from 'firebase/firestore';
+import { directoryEntry } from '../src/shared/publicProfile';
 
 const projectId = 'demo-nextora';
 const email = 'demo@nextora.app';
@@ -59,11 +60,14 @@ async function main() {
       await put(`users/${uid}`, { ageConfirmedAt: when(-30), createdAt: when(-30), language: 'en', matchingOn: true, assistantOn: true, showSample: true });
       await put(`users/${uid}/private/profile`, { ...privateProfile, updatedAt: when(-30) });
       await put(`publicProfiles/${uid}`, { ...privateProfile, isTeam: false, updatedAt: when(-30) });
+      await put(`directory/${uid}`, directoryEntry(privateProfile));
       await put(`users/${uid}/progress/checklist`, { items: { guide: true, firstNewcomer: true }, updatedAt: when(-1) });
 
       await put(`users/${guideUid}`, { ageConfirmedAt: when(-100), createdAt: when(-100), language: 'en' });
       await put(`users/${guideUid}/private/profile`, { ...guideProfile, updatedAt: when(-100) });
       await put(`publicProfiles/${guideUid}`, { ...guideProfile, isTeam: false, updatedAt: when(-100) });
+      await put(`directory/${guideUid}`, directoryEntry(guideProfile));
+      await put(`roles/${guideUid}`, { host: true });
 
       const posts = [
         ['dubai-first-week', 'newcomers', 'A good first-week checklist for Dubai?', 'I have just arrived in JLT. What should I prioritise during my first week, and which details should I confirm through official sources?', 'en', 'dubai'],

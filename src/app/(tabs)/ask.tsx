@@ -11,7 +11,7 @@ import { Screen } from '../../components/layout';
 import { askNextora, type AskResult, type Source } from '../../lib/assistant';
 import { appEnv } from '../../lib/firebase';
 import { fontFor } from '../../lib/fonts';
-import { CONSENT_VERSION } from '../../lib/flags';
+import { consentVersion } from '../../lib/flags';
 import { useLang } from '../../lib/lang';
 import { useVoiceInput } from '../../lib/voice/useVoiceInput';
 import { voiceAvailability } from '../../lib/voice/availability';
@@ -55,7 +55,7 @@ export default function Ask() {
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const wasListening = useRef(false);
 
-  const consented = state.consents.aiAssistant?.granted === true && state.consents.aiAssistant.version === CONSENT_VERSION;
+  const consented = state.consents.aiAssistant?.granted === true && state.consents.aiAssistant.version === consentVersion('aiAssistant');
 
   const send = async (q: string, spoken: boolean) => {
     const question = q.trim();
@@ -256,6 +256,7 @@ function AgentReply({ result, lang, onReport }: { result: AskResult; lang: strin
       backendNotConfigured: t('auth.notSetUp'),
       noConsent: t('assistant.noConsent'),
       rateLimited: t('assistant.rateLimited'),
+      notVerified: t('assistant.verifyFirst'),
       error: t('assistant.error'),
     }[result.status];
     return (

@@ -33,10 +33,11 @@
     "report": "Report a bad translation",
     "reviewed": "Reviewed by a human",
     "reportTitle": "Report a bad translation",
-    "reportBody": "Tell us what looks wrong on this screen. Your note stays on this device.",
+    "reportBody": "Tell us what looks wrong on this screen.",
     "reportPlaceholder": "What looks wrong?",
     "reportSubmit": "Save report",
-    "reportSaved": "Thank you. Your report is saved on this device."
+    "reportSaved": "Thank you. Your report is saved on this device.",
+    "reportSent": "Thank you. Your report was sent to our team."
   },
   "rtl": {
     "title": "Restart to apply",
@@ -91,7 +92,8 @@
     "needOne": "Choose at least one option to continue.",
     "needName": "Add a display name to continue.",
     "reasonTitle": "Why did you come to the UAE?",
-    "reasonPrivate": "Only you can see this. It is never shown to others."
+    "reasonPrivate": "Only you can see this. It is never shown to others.",
+    "nameReserved": "That name is reserved for the NEXTORA team. Please choose another."
   },
   "emirates": {
     "abudhabi": "Abu Dhabi",
@@ -323,7 +325,11 @@
     "sharedContact": "{{name}} shared",
     "contactLabel": "What would you like to share?",
     "contactPlaceholder": "For example, a phone number or email",
-    "reportBodyLive": "Your report goes to our moderators. The other person isn't told who reported them."
+    "reportBodyLive": "Your report goes to our moderators. The other person isn't told who reported them.",
+    "tapToReport": "To report a message, tap it.",
+    "reportQuote": "Message being reported",
+    "deletedAccount": "Deleted account",
+    "departed": "This person deleted their account. You keep the chat, and you can still report a message."
   },
   "replies": {
     "r1": "Welcome to the UAE! Happy to help you settle in.",
@@ -356,18 +362,22 @@
   "privacy": {
     "title": "Privacy",
     "storedTitle": "What is stored",
-    "storedBody": "Your profile, checklist progress, matches, chats and reports are stored only on this device. There is no account and no server.",
+    "storedBody": "Your account, profile, checklist progress, matches, chats, posts and reports are stored online with Google Firebase. Some settings are also kept on this device.",
     "sharedTitle": "What is shared",
-    "sharedBody": "Matches see your display name and the fields you leave visible. Hidden fields are never shown or used for matching.",
+    "sharedBody": "Other members with a verified email can see your display name, your role, your answer to “Which describes you best?” and the details you leave visible. Hidden details are never shown or used for matching.",
     "contactTitle": "Contact details",
     "contactBody": "No phone number, email or exact address is shown to anyone until you both agree.",
-    "aiTitle": "AI on this device",
-    "aiBody": "AI features are off unless you turn them on in Privacy choices. When one is on, only the text you choose to use with it is sent, through our server, to Google Gemini. Never your name, contact details or chat history. AI answers can be wrong, and you always decide.",
+    "aiTitle": "AI features",
+    "aiBody": "AI features are off unless you turn them on in Privacy choices. When one is on, only what you choose to use with it (text or a voice recording) is sent through our server to Google Gemini. We don’t add your name, contact details or past chats. AI answers can be wrong, and you always decide.",
     "delete": "Delete my data",
     "deleteConfirmTitle": "Delete all data?",
-    "deleteConfirmBody": "This removes your profile, progress, chats and reports from this device. It cannot be undone.",
+    "deleteConfirmBody": "This permanently deletes your account, profile, progress, posts, replies, upvotes and RSVPs. It can’t be undone. Messages you sent stay with the people you sent them to, shown as from a deleted account. Reports by or about you are also kept.",
     "deleteConfirm": "Delete everything",
-    "deleted": "All your data has been deleted."
+    "deleted": "All your data has been deleted.",
+    "modTitle": "Moderators",
+    "modBody": "Moderators can’t read your private chats. If you report a message, a copy of that message is sent to them with your report.",
+    "locationTitle": "Location",
+    "locationBody": "We ask for your location only when you choose to find places near you. It is passed to Google Maps to show results, and NEXTORA doesn’t store it."
   },
   "build": {
     "title": "Build notes",
@@ -397,14 +407,14 @@
     "notifications": "Notifications",
     "notificationsBody": "Allow NEXTORA to send you notifications. Notification text never includes message content.",
     "aiTitle": "AI features",
-    "aiProvider": "AI features are run by Google Gemini on our server. Only the text you choose to use with a feature is sent: never your name, contact details or chat history.",
+    "aiProvider": "AI features are run by Google Gemini through our server. Only what you choose to use with a feature (text or a voice recording) is sent. We don’t add your name, contact details or past chats.",
     "aiUnavailable": "AI features are not available yet",
     "aiTranslate": "Translate content",
     "aiTranslateBody": "Translate posts and messages into your language. The original always stays visible.",
     "aiAssist": "Writing help",
     "aiAssistBody": "Suggestions such as a clearer title. Nothing is posted without you.",
     "aiAssistant": "Ask NEXTORA",
-    "aiAssistantBody": "Answers drawn only from content our team has checked, with a link to the source.",
+    "aiAssistantBody": "Answers to everyday questions about living in the UAE, written by AI. Always check with the official source.",
     "version": "Text version {{version}}",
     "aiVoice": "Voice typing",
     "aiVoiceBody": "Your recording is sent once to Google Gemini through our server to turn it into text, then discarded. You check and edit the words before sending."
@@ -432,7 +442,8 @@
     "notHelpful": "Not helpful",
     "reportError": "Report an error",
     "reported": "Thanks. Saved for review.",
-    "privacyNote": "Only your question is sent. Never your name, contact details or chats."
+    "privacyNote": "Only your question is sent. Never your name, contact details or chats.",
+    "verifyFirst": "Verify your email to use the assistant."
   },
   "age": {
     "title": "How old are you?",
@@ -490,7 +501,8 @@
     "providerOff": "This sign-in option isn't switched on yet. Please use email for now.",
     "unauthorizedDomain": "Sign-in isn't allowed from this web address yet. Please use email for now.",
     "popupClosed": "The sign-in window was closed before finishing. Please try again.",
-    "differentCredential": "You already have an account with this email using a different sign-in method. Sign in that way instead."
+    "differentCredential": "You already have an account with this email using a different sign-in method. Sign in that way instead.",
+    "signInAgain": "For your security, sign out and sign in again, then retry."
   },
   "reason": {
     "work": "Work",
@@ -510,7 +522,7 @@
     "exported": "Your data file is ready.",
     "delete": "Delete my account",
     "deleteTitle": "Delete your account?",
-    "deleteBody": "This permanently deletes your account, profile, progress and everything linked to it. It can't be undone.",
+    "deleteBody": "This permanently deletes your account, profile, progress, posts, replies, upvotes and RSVPs. It can’t be undone. Messages you sent stay with the people you sent them to, shown as from a deleted account. Reports by or about you are also kept.",
     "deleteConfirm": "Delete account",
     "passwordToConfirm": "Your password, to confirm"
   },
@@ -674,7 +686,8 @@
     "errBody": "Describe the meetup in at least 10 characters.",
     "errPlace": "Add the place.",
     "errPast": "The start time must be in the future.",
-    "errEnd": "A meetup can last up to 24 hours."
+    "errEnd": "A meetup can last up to 24 hours.",
+    "needApproval": "Only approved guides can host meetups. Ask the NEXTORA team to approve you."
   },
   "actions": {
     "appStore": "App Store",
@@ -815,7 +828,9 @@
     "setInReview": "Mark in review",
     "setActioned": "Mark actioned",
     "setDismissed": "Dismiss",
-    "done": "Done. Saved to the audit log."
+    "done": "Done. Saved to the audit log.",
+    "typeEvent": "Event",
+    "quote": "Reported message"
   },
   "explore": {
     "title": "Emirate explorer",

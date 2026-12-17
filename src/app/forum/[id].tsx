@@ -66,7 +66,7 @@ export default function PostScreen() {
   const openReport = (tg: ReportTarget) => { setTarget(tg); setReason(null); setNote(''); setSheet('report'); };
   const send = () => {
     const v = text.trim();
-    if (!v || !verified || p.deleted) return;
+    if (!v || !verified || p.deleted || p.hidden) return;
     void run(async () => { await addReply(id, state.profile?.displayName ?? '', v); setText(''); });
   };
 
@@ -129,7 +129,7 @@ export default function PostScreen() {
             {!verified ? <VerifyBanner /> : null}
           </ScrollView>
 
-          {!p.deleted ? (
+          {!p.deleted && !p.hidden ? (
             <Row style={styles.composer} gap={space.sm}>
               <TextInput
                 value={text} onChangeText={setText} editable={verified}

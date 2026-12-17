@@ -9,6 +9,7 @@ import { Button, Chip, Field, Progress, Row, T, ToggleRow } from '../components/
 import { Screen } from '../components/layout';
 import { useLang } from '../lib/lang';
 import { errorKey, saveProfile } from '../lib/account';
+import { reservedName } from '../shared/matching';
 import { useAuth } from '../lib/auth';
 import { useStore } from '../store/AppStore';
 import {
@@ -79,7 +80,9 @@ export default function Onboarding() {
       if (editing) { if (router.canGoBack()) router.back(); else router.replace('/me'); }
       else router.replace('/home');
     } catch (e) {
-      setSaveErr(t(`authErr.${errorKey(e)}`));
+      // The rules refuse staff-like names; say so instead of the generic refusal.
+      const refused = errorKey(e) === 'notAllowed' && reservedName(final.displayName);
+      setSaveErr(t(refused ? 'onb.nameReserved' : `authErr.${errorKey(e)}`));
     } finally {
       setSaving(false);
     }

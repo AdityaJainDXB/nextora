@@ -8,6 +8,7 @@ import { Button, Chip, Field, IconButton, Loading, Row, T } from '../../componen
 import { Screen } from '../../components/layout';
 import { connectErrorKey } from '../../lib/connect';
 import { checkEvent, editEvent, hostEvent, useEvent, type EventInput } from '../../lib/events';
+import { useCanHost } from '../../lib/auth';
 import { useLang } from '../../lib/lang';
 import { useStore } from '../../store/AppStore';
 import { ALL_EMIRATES, type Emirate } from '../../store/types';
@@ -22,7 +23,7 @@ const atTime = (day: Date, minutes: number) => {
   return d;
 };
 
-/** Host (or edit) a meetup. Guides only; the rules enforce it too. */
+/** Host (or edit) a meetup. Approved hosts only; the rules enforce it too. */
 export default function HostEvent() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { t } = useTranslation();
@@ -30,6 +31,7 @@ export default function HostEvent() {
   const { state } = useStore();
   const existing = useEvent(id ?? '__none__');
   const editing = !!id;
+  const approved = useCanHost();
   const days = useMemo(() => Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; }), []);
 
   const [title, setTitle] = useState('');
@@ -57,8 +59,10 @@ export default function HostEvent() {
   }, [existing.data?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/events'));
-  if (state.profile?.role !== 'volunteer') {
-    return <Screen><IconButton icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={t('common.back')} onPress={back} /><T>{t('events.guidesHost')}</T></Screen>;
+  if (!editing && approved === undefined) return <Screen><Loading /></Screen>;
+  if (!editing && !approved) {
+    const why = state.profile?.role === 'volunteer' ? 'events.needApproval' : 'events.guidesHost';
+    return <Screen><IconButton icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={t('common.back')} onPress={back} /><T>{t(why)}</T></Screen>;
   }
   if (editing && existing.data === undefined) return <Screen><Loading /></Screen>;
 

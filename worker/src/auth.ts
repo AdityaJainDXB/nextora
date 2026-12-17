@@ -52,6 +52,8 @@ export async function verifyIdToken(token: string, env: Env): Promise<string | n
     if (typeof p.exp !== 'number' || p.exp <= now) return null;
     if (typeof p.iat !== 'number' || p.iat > now + 60) return null;
     if (typeof p.sub !== 'string' || !p.sub || p.sub.length > 128) return null;
+    // Anyone can create an account; only a verified email may spend the AI quota.
+    if (p.email_verified !== true) return null;
 
     if (header.alg === 'none') {
       // Firebase Auth emulator tokens are unsigned. Accept ONLY in emulator mode for demo-* projects.

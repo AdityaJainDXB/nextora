@@ -10,5 +10,6 @@ mkdirSync(join(out, '.vercel'), { recursive: true });
 copyFileSync('config/vercel-project.json', join(out, '.vercel/project.json'));
 // Single-page app: every unknown path serves index.html. Only the rewrites are uploaded;
 // the build settings in vercel.json are for Vercel's own Git builds.
-writeFileSync(join(out, 'vercel.json'), JSON.stringify({ rewrites: JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites }));
+const { rewrites, headers } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+writeFileSync(join(out, 'vercel.json'), JSON.stringify({ rewrites, headers }));
 execSync(`npx vercel deploy ${out} --prod --yes`, { stdio: 'inherit' });

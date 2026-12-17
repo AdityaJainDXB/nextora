@@ -27,7 +27,7 @@ export const ALL_REASONS: Reason[] = ['work', 'family', 'business', 'study'];
 
 export type Decision = 'accepted' | 'rejected' | 'ignored';
 
-export type ConsentKey = 'analytics' | 'notifications' | 'aiTranslate' | 'aiAssist' | 'aiAssistant';
+export type ConsentKey = 'analytics' | 'notifications' | 'aiTranslate' | 'aiAssist' | 'aiAssistant' | 'aiVoice';
 export interface ConsentEntry {
   granted: boolean;
   version: string;

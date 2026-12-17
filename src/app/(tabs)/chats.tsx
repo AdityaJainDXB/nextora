@@ -8,7 +8,7 @@ import { VerifyBanner } from '../../components/VerifyBanner';
 import { Avatar, Button, Card, Empty, Loading, Row, T, Tag, Toast, useToast } from '../../components/ui';
 import { Screen } from '../../components/layout';
 import { useAuth } from '../../lib/auth';
-import { connectErrorKey, respondConnection, useConnections, usePublicProfiles } from '../../lib/connect';
+import { connectErrorKey, respondConnection, useConnections, useDeparted, usePublicProfiles } from '../../lib/connect';
 
 export default function Chats() {
   const { t } = useTranslation();
@@ -18,7 +18,9 @@ export default function Chats() {
   const [busy, setBusy] = useState<string | null>(null);
   const me = user?.uid ?? '';
   const list = (conns.data ?? []).filter((c) => c.status === 'pending' || c.status === 'connected');
-  const people = usePublicProfiles(list.map((c) => c.members.find((m) => m !== me)!));
+  const others = list.map((c) => c.members.find((m) => m !== me)!);
+  const people = usePublicProfiles(others);
+  const departed = useDeparted(others);
 
   const respond = async (id: string, accept: boolean) => {
     setBusy(id);
@@ -41,7 +43,7 @@ export default function Chats() {
         : list.map((c) => {
           const otherId = c.members.find((m) => m !== me)!;
           const p = people[otherId];
-          const name = p?.displayName ?? '…';
+          const name = departed.includes(otherId) ? t('chat.deletedAccount') : p?.displayName ?? '…';
           const incoming = c.status === 'pending' && c.to === me;
           return (
             <Card key={c.id} onPress={incoming ? undefined : () => router.push(`/chat/${c.id}`)} a11y={t('a11y.openChat', { name })}>

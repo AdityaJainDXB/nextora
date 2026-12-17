@@ -94,5 +94,13 @@
     "build": "node scripts/buildWeb.mjs",
     "vercel-build": "node scripts/buildWeb.mjs"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.13"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
+  }
 }

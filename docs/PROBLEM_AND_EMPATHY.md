@@ -18,7 +18,7 @@ Arriving in the UAE, or moving between emirates, means learning many official ap
 
 - **Guides**: one volunteer can help many newcomers; help is offered through the app, not private contact details.
 - **Forum**: one answered question stays useful for the next person who asks it.
-- **Language access**: 16 active languages each shown in its own script, with Arabic and Urdu right to left. Only languages reviewed by a native speaker are released in production (`locales/meta.ts`); currently that is English only.
+- **Language access**: 23 active languages each shown in its own script, with Arabic and Urdu right to left. Only languages reviewed by a native speaker are released in production (`locales/meta.ts`); currently that is English only.
 - **Shared knowledge**: Appverse content is supplied and checked by people, loaded by `scripts/seedContent.ts`, and marked "Human-reviewed", "Not yet reviewed" or "Needs re-check". AI answers come only through the server-side worker and never invent a guide.
 
 ## Care built in

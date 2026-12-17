@@ -86,6 +86,9 @@ export default function Moderation() {
                 <T v="tiny" color={colors.textMuted}>
                   {r.createdAt?.toLocaleString() ?? '…'} · {r.assignee ? (r.assignee === me ? t('mod.assignedToMe') : t('mod.assigned')) : t('mod.unassigned')}
                 </T>
+                {r.quote ? (
+                  <T v="small"><T v="small" w="semibold">{t('mod.quote')}: </T>{r.quote}</T>
+                ) : null}
                 <Field label={t('mod.note')} value={note} onChangeText={(v) => setNotes((n) => ({ ...n, [r.id]: v }))} maxLength={500} />
                 <Row wrap gap={space.xs}>
                   {r.assignee !== me ? <Chip label={t('mod.assignMe')} onPress={() => act(r.id, () => setReportStatus(r.id, r.status === 'open' ? 'inReview' : r.status, me, note))} /> : null}

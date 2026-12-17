@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { generateKeyPairSync, createSign, type KeyObject } from 'node:crypto';
 import worker, { type Env } from '../src/index';
 import { JWKS_URL, resetJwksCache } from '../src/auth';
-import { resetMemoryStore } from '../src/store';
+import { RateLimiter, resetMemoryStore } from '../src/store';
 
 const KID = 'test-kid';
 let priv: KeyObject;
@@ -14,13 +14,37 @@ const b64u = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 function sign(payload: Record<string, unknown>, opts: { alg?: string } = {}): string {
   const now = Math.floor(Date.now() / 1000);
   const p = { iss: 'https://securetoken.google.com/nextora-dev-68159', aud: 'nextora-dev-68159',
-    sub: 'user1', iat: now - 10, exp: now + 3600, ...payload };
+    sub: 'user1', email_verified: true, iat: now - 10, exp: now + 3600, ...payload };
   if (opts.alg === 'none') return `${b64u(JSON.stringify({ alg: 'none', typ: 'JWT' }))}.${b64u(JSON.stringify(p))}.`;
   const h = b64u(JSON.stringify({ alg: 'RS256', kid: KID, typ: 'JWT' }));
   const body = `${h}.${b64u(JSON.stringify(p))}`;
   const s = createSign('RSA-SHA256').update(body).sign(priv);
   return `${body}.${b64u(s)}`;
 }
+
+/** Stands in for the Durable Object namespace: one real RateLimiter per name, one request at a time. */
+function makeLimiters() {
+  const objects = new Map<string, () => Promise<Response>>();
+  return {
+    idFromName: (name: string) => name,
+    get(name: string) {
+      if (!objects.has(name)) {
+        const stored = new Map<string, unknown>();
+        const storage = { get: async (k: string) => stored.get(k), put: async (k: string, v: unknown) => { stored.set(k, v); } };
+        const object = new RateLimiter({ storage } as unknown as DurableObjectState);
+        let queue: Promise<unknown> = Promise.resolve();
+        objects.set(name, () => {
+          const next = queue.then(() => object.fetch());
+          queue = next;
+          return next;
+        });
+      }
+      return { fetch: objects.get(name)! };
+    },
+  } as unknown as DurableObjectNamespace;
+}
+let shared: DurableObjectNamespace;
+const limiters = () => shared;
 
 function env(over: Partial<Env> = {}): Env {
   return {
@@ -30,6 +54,7 @@ function env(over: Partial<Env> = {}): Env {
     GEMINI_AUDIO_MODELS: 'audio-a,audio-b',
     EMULATOR_MODE: 'false',
     GEMINI_API_KEY: SECRET,
+    LIMITER: limiters(),
     ...over,
   };
 }
@@ -57,6 +82,7 @@ let logs: string[];
 beforeEach(() => {
   resetJwksCache();
   resetMemoryStore();
+  shared = makeLimiters();
   gemini = () => okGem();
   logs = [];
   vi.spyOn(console, 'log').mockImplementation((...a) => { logs.push(a.join(' ')); });
@@ -118,6 +144,14 @@ describe('auth', () => {
 });
 
 describe('limits', () => {
+  it('401 for an unverified email', async () => {
+    expect((await call('/ask', ask, auth(sign({ email_verified: false })))).status).toBe(401);
+  });
+  it('lets exactly 20 of 40 parallel calls through', async () => {
+    const codes = await Promise.all(Array.from({ length: 40 }, () => call('/ask', ask, auth()).then((r) => r.status)));
+    expect(codes.filter((c) => c === 200)).toHaveLength(20);
+    expect(codes.filter((c) => c === 429)).toHaveLength(20);
+  });
   it('413 on /ask body over 2 KB', async () => {
     expect((await call('/ask', { question: 'x'.repeat(2100), lang: 'en' }, auth())).status).toBe(413);
   });

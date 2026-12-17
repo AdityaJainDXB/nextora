@@ -13,7 +13,16 @@ GEMINI_AUDIO_MODELS = "gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash-lite"
 # Only "true" for local emulator testing; then unsigned tokens are accepted for demo-* projects only.
 EMULATOR_MODE = "false"
 
-# Per-user rate limits + dead-model cache. Create with:
+# Counts each user's calls exactly. SQLite-backed objects are on the free plan.
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+# Dead-model cache. Create with:
 #   npx wrangler kv namespace create RATE
 # then uncomment and paste the id below. If unbound, the Worker falls back to
 # per-isolate memory (best effort only: not shared across isolates/regions).

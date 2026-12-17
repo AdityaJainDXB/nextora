@@ -14,6 +14,7 @@ export type AskResult =
   | { status: 'backendNotConfigured' }
   | { status: 'noConsent' }
   | { status: 'rateLimited' }
+  | { status: 'notVerified' }
   | { status: 'error' };
 
 const workerUrl = (): string | null => {
@@ -37,12 +38,15 @@ export async function askNextora(question: string, lang: string, consented: bool
   const user = services.auth.currentUser;
   if (!user) return { status: 'error' };
   if (!consented) return { status: 'noConsent' };
+  if (!user.emailVerified) return { status: 'notVerified' };
   try {
-    const res = await fetch(`${url}/ask`, {
+    const send = async (refresh: boolean) => fetch(`${url}/ask`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken(refresh)}` },
       body: JSON.stringify({ question: question.slice(0, 500), lang }),
     });
+    let res = await send(false);
+    if (res.status === 401) res = await send(true);
     if (res.status === 429) return { status: 'rateLimited' };
     if (res.status === 503) return { status: 'unavailable' };
     if (!res.ok) return { status: 'error' };

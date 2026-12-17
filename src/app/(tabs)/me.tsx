@@ -9,7 +9,7 @@ import { Avatar, Button, Card, Field, Row, Sheet, T, Tag, Toast, ToggleRow, useT
 import { Screen } from '../../components/layout';
 import { useLang } from '../../lib/lang';
 import { useStore } from '../../store/AppStore';
-import { useAuth } from '../../lib/auth';
+import { useAuth, useNeedsPassword } from '../../lib/auth';
 import { backendMode } from '../../lib/firebase';
 import { deleteMyAccount, errorKey, exportMyData, saveSettings, signOutHere } from '../../lib/account';
 import { unblock, useBlocks, usePublicProfiles } from '../../lib/connect';
@@ -127,6 +127,7 @@ function BlockedSection() {
 function AccountSection() {
   const { t } = useTranslation();
   const { user, verified } = useAuth();
+  const needsPassword = useNeedsPassword();
   const { reset } = useStore();
   const [confirm, setConfirm] = useState(false);
   const [password, setPassword] = useState('');
@@ -172,8 +173,8 @@ function AccountSection() {
       <Sheet visible={confirm} onClose={() => setConfirm(false)} title={t('account.deleteTitle')}>
         <View style={{ gap: space.md }}>
           <T>{t('account.deleteBody')}</T>
-          <Field label={t('account.passwordToConfirm')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
-          <Button kind="danger" icon="trash-outline" label={t('account.deleteConfirm')} disabled={busy || password.length < 6} onPress={del} />
+          {needsPassword ? <Field label={t('account.passwordToConfirm')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" /> : null}
+          <Button kind="danger" icon="trash-outline" label={t('account.deleteConfirm')} disabled={busy || (needsPassword && password.length < 6)} onPress={del} />
           <Button kind="ghost" label={t('common.cancel')} onPress={() => setConfirm(false)} />
         </View>
       </Sheet>

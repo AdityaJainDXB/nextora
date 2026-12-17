@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, writeBatch, type Firestore } from 'firebase/firestore';
+import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, limit, where, query, serverTimestamp, setDoc, updateDoc, writeBatch, type Firestore } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 const as = (uid: string, verified = true) => env.authenticatedContext(uid, { email_verified: verified }).firestore();
@@ -17,7 +17,7 @@ const ev = (host: string, name: string, extra: Record<string, unknown> = {}) => 
 function host(uid: string, data: Record<string, unknown>, id = 'e1') {
   const f = as(uid);
   const b = writeBatch(f);
-  b.set(doc(f, `limits/${uid}`), { lastEventAt: serverTimestamp() }, { merge: true });
+  b.set(doc(f, `limits/${uid}`), { lastEventAt: serverTimestamp(), lastEventId: id }, { merge: true });
   b.set(doc(f, `events/${id}`), data);
   return b.commit();
 }
@@ -29,7 +29,9 @@ afterAll(async () => env?.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
   await seed(async (f) => {
+    for (const u of ['guide', 'newbie']) await setDoc(doc(f, `users/${u}`), { language: 'en' });
     await setDoc(doc(f, 'users/guide/private/profile'), { role: 'volunteer' });
+    await setDoc(doc(f, 'roles/guide'), { host: true });
     await setDoc(doc(f, 'publicProfiles/guide'), { displayName: 'Anjali', role: 'volunteer' });
     await setDoc(doc(f, 'users/newbie/private/profile'), { role: 'newcomer' });
     await setDoc(doc(f, 'publicProfiles/newbie'), { displayName: 'Ravi', role: 'newcomer' });
@@ -37,12 +39,16 @@ beforeEach(async () => {
 });
 
 describe('hosting', () => {
-  it('a verified guide can host', async () => { await assertSucceeds(host('guide', ev('guide', 'Anjali'))); });
+  it('an approved host can host', async () => { await assertSucceeds(host('guide', ev('guide', 'Anjali'))); });
+  it('calling yourself a volunteer is not enough', async () => {
+    await seed((f) => deleteDoc(doc(f, 'roles/guide')));
+    await assertFails(host('guide', ev('guide', 'Anjali')));
+  });
   it('newcomers and unverified users cannot host', async () => {
     await assertFails(host('newbie', ev('newbie', 'Ravi')));
     const f = as('guide', false);
     const b = writeBatch(f);
-    b.set(doc(f, 'limits/guide'), { lastEventAt: serverTimestamp() }, { merge: true });
+    b.set(doc(f, 'limits/guide'), { lastEventAt: serverTimestamp(), lastEventId: 'e1' }, { merge: true });
     b.set(doc(f, 'events/e1'), ev('guide', 'Anjali'));
     await assertFails(b.commit());
   });
@@ -82,8 +88,9 @@ describe('editing and moderation', () => {
     await assertSucceeds(getDoc(doc(as('guide'), 'events/e1')));
   });
   it('listing needs a verified email and a limit', async () => {
-    await assertSucceeds(getDocs(query(collection(as('newbie'), 'events'), limit(50))));
-    await assertFails(getDocs(query(collection(as('newbie', false), 'events'), limit(50))));
+    const visible = (verified = true) => getDocs(query(collection(as('newbie', verified), 'events'), where('hidden', '==', false), limit(50)));
+    await assertSucceeds(visible());
+    await assertFails(visible(false));
   });
   it('host can delete their event; others cannot', async () => {
     await assertFails(deleteDoc(doc(as('newbie'), 'events/e1')));

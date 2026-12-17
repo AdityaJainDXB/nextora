@@ -99,7 +99,7 @@ export async function createPost(input: { displayName: string; topic: Topic; emi
   tooSoon('lastPostAt', 60);
   const ref = doc(collection(db, 'forumPosts'));
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastPostAt: serverTimestamp() }, { merge: true });
+  b.set(doc(db, 'limits', uid), { lastPostAt: serverTimestamp(), lastPostId: ref.id }, { merge: true });
   b.set(ref, {
     authorUid: uid, displayName: (input.displayName.trim() || '…').slice(0, 40), topic: input.topic, emirate: input.emirate,
     language: input.language.slice(0, 3), title, body, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
@@ -135,8 +135,9 @@ export async function addReply(postId: string, displayName: string, text: string
   checkText(body);
   tooSoon('lastReplyAt', 10);
   const b = writeBatch(db);
-  b.set(doc(db, 'limits', uid), { lastReplyAt: serverTimestamp() }, { merge: true });
-  b.set(doc(collection(db, 'forumPosts', postId, 'replies')), {
+  const ref = doc(collection(db, 'forumPosts', postId, 'replies'));
+  b.set(doc(db, 'limits', uid), { lastReplyAt: serverTimestamp(), lastReplyId: `${postId}/${ref.id}` }, { merge: true });
+  b.set(ref, {
     authorUid: uid, displayName: (displayName.trim() || '…').slice(0, 40), body, createdAt: serverTimestamp(), deleted: false, isSample: false,
   });
   await b.commit();
@@ -153,7 +154,7 @@ export async function setUpvote(postId: string, on: boolean) {
   const { db, uid } = need();
   const b = writeBatch(db);
   const vote = doc(db, 'forumPosts', postId, 'votes', uid);
-  if (on) b.set(vote, { at: serverTimestamp() });
+  if (on) b.set(vote, { at: serverTimestamp(), uid });
   else b.delete(vote);
   b.update(doc(db, 'forumPosts', postId), { upvotes: increment(on ? 1 : -1) });
   await b.commit();
@@ -190,8 +191,8 @@ export async function modDeleteReply(postId: string, replyId: string, note = '')
 
 export type ReportStatus = 'open' | 'inReview' | 'actioned' | 'dismissed';
 export interface Report {
-  id: string; reporter: string; targetType: 'user' | 'post' | 'reply'; target: string; reason: string; note: string;
-  contextId: string | null; status: ReportStatus; assignee: string | null; createdAt: Date | null; slaHours: number;
+  id: string; reporter: string; targetType: 'user' | 'post' | 'reply' | 'event'; target: string; reason: string; note: string;
+  contextId: string | null; quote?: string; status: ReportStatus; assignee: string | null; createdAt: Date | null; slaHours: number;
 }
 
 export async function setReportStatus(id: string, status: ReportStatus, assignee: string | null, note = '') {
@@ -266,7 +267,7 @@ export function useReports(enabled: boolean) {
         const x = d.data();
         return {
           id: d.id, reporter: x.reporter, targetType: x.targetType, target: x.target, reason: x.reason, note: x.note ?? '',
-          contextId: x.contextId ?? null, status: x.status, assignee: x.assignee ?? null, createdAt: toDate(x.createdAt), slaHours: x.slaHours ?? 24,
+          contextId: x.contextId ?? null, quote: x.quote, status: x.status, assignee: x.assignee ?? null, createdAt: toDate(x.createdAt), slaHours: x.slaHours ?? 24,
         } as Report;
       })), err) : null, [enabled]);
 }

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { colors, radius, space } from '../../theme';
 import { Card, IconButton, Row, T, Tag, ToggleRow } from '../components/ui';
 import { Screen } from '../components/layout';
-import { CONSENT_VERSION, flags } from '../lib/flags';
+import { CONSENT_VERSION, consentVersion, flags } from '../lib/flags';
 import { useLang } from '../lib/lang';
 import { setConsent, useStore } from '../store/AppStore';
 import { useAuth } from '../lib/auth';
@@ -14,7 +14,7 @@ import { logConsent } from '../lib/account';
 import type { ConsentKey } from '../store/types';
 
 const GENERAL: ConsentKey[] = ['analytics', 'notifications'];
-const AI: ConsentKey[] = ['aiTranslate', 'aiAssist', 'aiAssistant'];
+const AI: ConsentKey[] = ['aiTranslate', 'aiAssist', 'aiAssistant', 'aiVoice'];
 
 /** Privacy choices. Every switch starts off, and every change is logged with the text version. */
 export default function Consent() {
@@ -27,7 +27,7 @@ export default function Consent() {
   const Item = ({ k }: { k: ConsentKey }) => {
     const entry = state.consents[k];
     // A choice made under an older text version no longer counts.
-    const on = !!entry?.granted && entry.version === CONSENT_VERSION;
+    const on = !!entry?.granted && entry.version === consentVersion(k);
     return (
       <View style={{ gap: space.xs }}>
         <ToggleRow
@@ -35,8 +35,8 @@ export default function Consent() {
           hint={t(`consent.${k}Body`)}
           value={on}
           onChange={(v) => {
-            update((s) => setConsent(s, k, v, CONSENT_VERSION));
-            if (user) logConsent(user.uid, k, v, CONSENT_VERSION).catch(() => {});
+            update((s) => setConsent(s, k, v, consentVersion(k)));
+            if (user) logConsent(user.uid, k, v, consentVersion(k)).catch(() => {});
           }}
         />
       </View>
