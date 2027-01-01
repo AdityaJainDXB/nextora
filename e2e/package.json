@@ -13,6 +13,6 @@
     "live": "node live.mjs"
   },
   "dependencies": {
-    "playwright": "^1.65.2"
+    "playwright": "^1.66.1"
   }
 }
